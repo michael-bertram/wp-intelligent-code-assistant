@@ -1777,6 +1777,7 @@ require_once __DIR__ . '/includes/reader-insights-ai.php';
 require_once __DIR__ . '/includes/code-example-insights-ai.php';
 require_once __DIR__ . '/includes/reader-insights-assets.php';
 require_once __DIR__ . '/includes/analytics-summary.php';
+require_once __DIR__ . '/includes/posts-list-column.php';
 
 
 /**

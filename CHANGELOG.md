@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added an "Intelligent Code" column to the wp-admin posts and pages lists showing whether each post contains Intelligent Code blocks, and how many, including blocks nested in other blocks or pulled in through synced patterns.
+
 ## 1.2.3
 
 - Align plugin, npm package, lockfile, and WordPress readme version metadata for the next release.

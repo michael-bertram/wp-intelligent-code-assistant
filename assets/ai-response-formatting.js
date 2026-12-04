@@ -2,6 +2,26 @@
 	'use strict';
 
 	const BULLET_PATTERN = /^\s*(?:[•●◦▪*-]|\d+[.)])\s+(.+)$/;
+	const BULLET_GLYPHS = /[•●◦▪]/g;
+	const INLINE_BULLET_SEPARATOR = /\s*[•●◦▪]\s*/;
+
+	/**
+	 * Split a line like "• First • Second • Third" into its separate items.
+	 *
+	 * Only lines that start with a bullet glyph and contain more than one are
+	 * split, so a stray "•" inside an ordinary sentence is left alone.
+	 */
+	function splitInlineBullets( line ) {
+		const glyphCount = ( line.match( BULLET_GLYPHS ) || [] ).length;
+		if ( glyphCount < 2 || ! /^[•●◦▪]/.test( line ) ) {
+			return null;
+		}
+
+		return line
+			.split( INLINE_BULLET_SEPARATOR )
+			.map( ( part ) => part.trim() )
+			.filter( Boolean );
+	}
 
 	function splitStructuredText( text ) {
 		const paragraphs = [];
@@ -16,6 +36,16 @@
 					paragraphs.push( paragraph.join( ' ' ) );
 					paragraph = [];
 				}
+				return;
+			}
+
+			const inlineItems = splitInlineBullets( line );
+			if ( inlineItems ) {
+				if ( paragraph.length ) {
+					paragraphs.push( paragraph.join( ' ' ) );
+					paragraph = [];
+				}
+				items.push( ...inlineItems );
 				return;
 			}
 
@@ -95,9 +125,16 @@
 			return;
 		}
 
+		// Each saved line may still carry its own bullet marker, or several
+		// bullets run together on one line. Normalise so every item is plain
+		// text and gets exactly one list bullet.
 		const existingItems = Array.from( container.querySelectorAll( '.explanation-bullet-item .bullet-text' ) )
 			.map( ( node ) => ( node.textContent || '' ).trim() )
-			.filter( Boolean );
+			.filter( Boolean )
+			.flatMap( ( text ) => {
+				const { paragraphs, items } = splitStructuredText( text );
+				return items.length ? [ ...paragraphs, ...items ] : [ text ];
+			} );
 
 		if ( ! existingItems.length ) {
 			return;

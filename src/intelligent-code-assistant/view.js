@@ -38,6 +38,86 @@ function getAIErrorMessage(response) {
   return 'Unable to generate an AI response right now. Please try again.';
 }
 
+/**
+ * Load a few starter questions for the Ask view, once per code example.
+ *
+ * Suggestions are optional. A failure is silent and simply leaves the list
+ * empty, and the next time the Ask view opens it tries again. The server
+ * caches what it generates, so retrying is cheap.
+ *
+ * @param {Object} context Block context from the Interactivity API.
+ */
+function* loadSuggestedQuestions(context) {
+  if (context.suggestionsLoaded || context.isLoadingSuggestions) {
+    return;
+  }
+
+  context.isLoadingSuggestions = true;
+
+  try {
+    const response = yield requestAICapability(
+      'suggest-questions',
+      buildAIContext(context)
+    );
+
+    const questions = Array.isArray(response?.questions)
+      ? response.questions
+          .filter((item) => typeof item === 'string' && item.trim())
+          .map((item) => item.trim())
+          .slice(0, 3)
+      : [];
+
+    context.suggestedQuestions = questions;
+    context.suggestionsLoaded = questions.length > 0;
+  } catch (error) {
+    context.suggestedQuestions = [];
+  } finally {
+    context.isLoadingSuggestions = false;
+  }
+}
+
+/**
+ * Send a reader's question about the code and show the answer.
+ *
+ * Shared by the question form and the suggested question buttons.
+ *
+ * @param {Object} context Block context from the Interactivity API.
+ * @param {string} question Trimmed, non-empty question.
+ */
+function* askCodeQuestion(context, question) {
+  if (context.isSubmittingQuestion) {
+    return;
+  }
+
+  recordAnalyticsEvent(ANALYTICS_EVENTS.ASK_QUESTION, context, { question });
+
+  context.isSubmittingQuestion = true;
+  context.codeQuestionError = '';
+  context.codeAnswer = '';
+
+  try {
+    const response = yield requestAICapability(
+      'ask-code',
+      buildAIContext(context, { question })
+    );
+
+    if (
+      response &&
+      typeof response.answer === 'string' &&
+      response.answer.trim()
+    ) {
+      context.codeAnswer = response.answer.trim();
+    } else {
+      context.codeQuestionError = getAIErrorMessage(response);
+    }
+  } catch (error) {
+    context.codeQuestionError =
+      'The request could not reach the site. Check your connection and try again.';
+  } finally {
+    context.isSubmittingQuestion = false;
+  }
+}
+
 const { state } = store('wpe', {
   state: {
     currentlyOpenId: null,
@@ -63,6 +143,13 @@ const { state } = store('wpe', {
 
     get isAssistantCheck() {
       return getContext().aiAssistantView === 'check';
+    },
+
+    get expandToggleLabel() {
+      const context = getContext();
+      return context.isAssistantExpanded
+        ? context.collapseLabel
+        : context.expandLabel;
     },
 
     get totalTasks() {
@@ -155,12 +242,19 @@ const { state } = store('wpe', {
       context.aiAssistantView = 'menu';
     },
 
-    showAskCode() {
+    toggleAssistantExpanded() {
+      const context = getContext();
+      context.isAssistantExpanded = !context.isAssistantExpanded;
+    },
+
+    *showAskCode() {
       const context = getContext();
       context.aiAssistantOpen = true;
       context.aiAssistantView = 'ask';
       context.isAskingCode = true;
       context.codeQuestionError = '';
+
+      yield* loadSuggestedQuestions(context);
     },
 
     toggleOpen() {
@@ -287,12 +381,14 @@ const { state } = store('wpe', {
       context.codeQuestionError = '';
     },
 
-    toggleAskCode() {
+    *toggleAskCode() {
       const context = getContext();
       context.aiAssistantOpen = true;
       context.aiAssistantView = 'ask';
       context.isAskingCode = true;
       context.codeQuestionError = '';
+
+      yield* loadSuggestedQuestions(context);
     },
 
     *submitCodeQuestion() {
@@ -304,46 +400,24 @@ const { state } = store('wpe', {
         return;
       }
 
-      if (context.isSubmittingQuestion) {
+      yield* askCodeQuestion(context, question);
+    },
+
+    *askSuggestedQuestion(event) {
+      const context = getContext();
+
+      // Read the text from the button itself so this works the same inside
+      // the repeated template as it does anywhere else.
+      const button = event?.currentTarget || getElement()?.ref;
+      const question = (button?.textContent || '').trim();
+
+      if (!question || context.isSubmittingQuestion) {
         return;
       }
 
-      recordAnalyticsEvent(
-        ANALYTICS_EVENTS.ASK_QUESTION,
-        context,
-        { question }
-      );
+      context.codeQuestion = question;
 
-      context.isSubmittingQuestion = true;
-      context.codeQuestionError = '';
-      context.codeAnswer = '';
-
-      const requestContext = {
-        ...context,
-        question,
-      };
-
-      try {
-        const response = yield requestAICapability(
-          'ask-code',
-          buildAIContext(requestContext)
-        );
-
-        if (
-          response &&
-          typeof response.answer === 'string' &&
-          response.answer.trim()
-        ) {
-          context.codeAnswer = response.answer.trim();
-        } else {
-          context.codeQuestionError = getAIErrorMessage(response);
-        }
-      } catch (error) {
-        context.codeQuestionError =
-          'The request could not reach the site. Check your connection and try again.';
-      } finally {
-        context.isSubmittingQuestion = false;
-      }
+      yield* askCodeQuestion(context, question);
     },
 
     generateUnderstandingCheck() {

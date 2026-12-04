@@ -1132,7 +1132,13 @@ For relevant questions:
 PROMPT;
 
 		try {
-			$result = wp_ai_client_prompt( $prompt )->generate_text();
+			// The budget check above has already rate limited this request, so it
+			// is safe to let the WP Engine AI Connector serve it for a visitor.
+			$result = intelligent_code_assistant_with_connector_access(
+				static function () use ( $prompt ) {
+					return wp_ai_client_prompt( $prompt )->generate_text();
+				}
+			);
 
 			if ( is_wp_error( $result ) ) {
 				return $result;
@@ -1262,6 +1268,45 @@ if ( ! function_exists( 'intelligent_code_assistant_check_reader_budget' ) ) {
             $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock_name ) );
         }
     }
+}
+
+/**
+ * Let the WP Engine AI Connector serve one reader-facing AI call.
+ *
+ * The connector only attaches the site's credentials for logged-in users with
+ * edit_posts, WP-CLI and WP-Cron. For anyone else WordPress skips it when it
+ * picks a model, which surfaces as "No models found that support
+ * text_generation for this prompt." The authorization below is added for the
+ * duration of the callback only, so call this after the request has been
+ * validated and rate limited. Authorized requests use the site's AI credits.
+ *
+ * @param callable $callback Performs the AI Client call and returns its result.
+ * @return mixed The callback's return value.
+ */
+if ( ! function_exists( 'intelligent_code_assistant_with_connector_access' ) ) {
+	function intelligent_code_assistant_with_connector_access( callable $callback ) {
+		/**
+		 * Filter whether reader questions may use the WP Engine AI Connector
+		 * when the visitor is not a logged-in editor.
+		 *
+		 * @param bool $authorize Whether to authorize the request. Default true.
+		 */
+		if ( ! apply_filters( 'intelligent_code_assistant_authorize_reader_ai_requests', true ) ) {
+			return $callback();
+		}
+
+		$authorize = static function () {
+			return true;
+		};
+
+		add_filter( 'wpe_ai_connector_authorize_request', $authorize );
+
+		try {
+			return $callback();
+		} finally {
+			remove_filter( 'wpe_ai_connector_authorize_request', $authorize );
+		}
+	}
 }
 
 /* Direct REST fallback for reader questions about code. */

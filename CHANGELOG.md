@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.3.1
 
+- Fixed automatic plugin updates. The v1.2.9 and v1.3.0 release ZIPs shipped with a plugin header of 1.2.8, so WordPress kept offering the same update after installing it. Plugin header, `package.json`, `package-lock.json` and the readme stable tag are now all 1.3.1.
+- The release workflow now fails if the pushed tag does not match the plugin header, `package.json` or the readme stable tag.
 - Added an "Intelligent Code" column to the wp-admin posts and pages lists showing whether each post contains Intelligent Code blocks, and how many, including blocks nested in other blocks or pulled in through synced patterns.
 
 ## 1.2.3

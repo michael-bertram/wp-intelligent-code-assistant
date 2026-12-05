@@ -1,7 +1,7 @@
 === WP Intelligent Code Assistant ===
 Contributors:      michael-bertram
 Tags:              code, artificial intelligence, interactivity, developer tools, blocks
-Stable tag:        1.3.0
+Stable tag:        1.3.2
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,14 @@ No. Public reader assistance is designed to work for logged-out visitors. Public
 Reader Insights surfaces interaction counts, commonly explained lines, repeated questions, knowledge-check activity, article context, and aggregated Code Example analytics.
 
 == Changelog ==
+
+= 1.3.2 =
+* Fixed automatic updates: previous release packages carried an older version number, so WordPress kept offering the same update.
+* Fixed "Ask about this code" failing with "No models found that support text_generation" for visitors.
+* Added suggested starter questions to "Ask about this code".
+* Added an option to enlarge the assistant panel.
+* Fixed run-together and doubled bullets in AI response panels.
+* Added an "Intelligent Code" column to the posts and pages lists.
 
 = 1.2.4 =
 * Fixed HTML code being incorrectly escaped in code blocks after saving and reopening posts.

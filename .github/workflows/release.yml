@@ -19,6 +19,19 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Verify tag matches plugin version
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          header_version="$(sed -n 's/^ \* Version:[[:space:]]*//p' intelligent-code-assistant.php | head -n1 | tr -d '[:space:]')"
+          package_version="$(node -p "require('./package.json').version")"
+          stable_tag="$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt | head -n1 | tr -d '[:space:]')"
+          echo "tag=${tag_version} header=${header_version} package.json=${package_version} readme=${stable_tag}"
+          status=0
+          [ "$header_version" = "$tag_version" ] || { echo "::error::Plugin header Version ($header_version) does not match tag ($tag_version)"; status=1; }
+          [ "$package_version" = "$tag_version" ] || { echo "::error::package.json version ($package_version) does not match tag ($tag_version)"; status=1; }
+          [ "$stable_tag" = "$tag_version" ] || { echo "::error::readme.txt Stable tag ($stable_tag) does not match tag ($tag_version)"; status=1; }
+          exit $status
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:

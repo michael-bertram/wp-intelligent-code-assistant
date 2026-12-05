@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.3.2
 
+- Fixed automatic plugin updates. The v1.2.9, v1.3.0 and v1.3.1 release ZIPs shipped with an older plugin header than their tag, so WordPress kept offering the same update after installing it. Plugin header, `package.json`, `package-lock.json` and the readme stable tag are now all 1.3.2.
+- The release workflow now fails if the pushed tag does not match the plugin header, `package.json` or the readme stable tag.
+- Fixed "Ask about this code" failing for visitors with "No models found that support text_generation" when using the WP Engine AI Connector.
+- Added 2-3 suggested starter questions to "Ask about this code", generated on first use and cached.
+- Added an expand option that makes the assistant panel larger without going full screen.
 - Added an "Intelligent Code" column to the wp-admin posts and pages lists showing whether each post contains Intelligent Code blocks, and how many, including blocks nested in other blocks or pulled in through synced patterns.
 
 ## 1.2.3

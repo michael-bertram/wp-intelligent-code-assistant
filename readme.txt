@@ -48,6 +48,7 @@ Reader Insights surfaces interaction counts, commonly explained lines, repeated 
 * Fixed "Ask about this code" failing with "No models found that support text_generation" for visitors.
 * Added suggested starter questions to "Ask about this code".
 * Added an option to enlarge the assistant panel.
+* Fixed run-together and doubled bullets in AI response panels.
 * Added an "Intelligent Code" column to the posts and pages lists.
 
 = 1.2.4 =

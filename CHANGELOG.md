@@ -7,6 +7,7 @@
 - Fixed "Ask about this code" failing for visitors with "No models found that support text_generation" when using the WP Engine AI Connector.
 - Added 2-3 suggested starter questions to "Ask about this code", generated on first use and cached.
 - Added an expand option that makes the assistant panel larger without going full screen.
+- Fixed run-together and doubled bullets in the "Explain this code" and Ask panels.
 - Added an "Intelligent Code" column to the wp-admin posts and pages lists showing whether each post contains Intelligent Code blocks, and how many, including blocks nested in other blocks or pulled in through synced patterns.
 
 ## 1.2.3

@@ -8,13 +8,31 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Cache-busting version for a bundled asset.
+ *
+ * Uses the file's modification time so browsers and page caches fetch the new
+ * file after every plugin update, instead of reusing a hard-coded version.
+ *
+ * @param string $relative_path Path inside the plugin, e.g. assets/app.js.
+ * @return string
+ */
+if ( ! function_exists( 'intelligent_code_assistant_asset_version' ) ) {
+	function intelligent_code_assistant_asset_version( $relative_path ) {
+		$file  = dirname( __DIR__ ) . '/' . ltrim( $relative_path, '/' );
+		$mtime = is_readable( $file ) ? filemtime( $file ) : false;
+
+		return $mtime ? (string) $mtime : '1.3.3';
+	}
+}
+
+/**
  * Enqueue semantic AI response formatting on the public site.
  */
 add_action(
 	'wp_enqueue_scripts',
 	function () {
 		$plugin_file = dirname( __DIR__ ) . '/intelligent-code-assistant.php';
-		$version     = '1.1.0';
+		$version     = intelligent_code_assistant_asset_version( 'assets/ai-response-formatting.js' );
 
 		wp_enqueue_style(
 			'intelligent-code-assistant-ai-response-formatting',
@@ -44,7 +62,7 @@ add_action(
 		}
 
 		$plugin_file = dirname( __DIR__ ) . '/intelligent-code-assistant.php';
-		$version     = '1.1.0';
+		$version     = intelligent_code_assistant_asset_version( 'assets/ai-response-formatting.js' );
 
 		wp_enqueue_style(
 			'intelligent-code-assistant-ai-response-formatting',

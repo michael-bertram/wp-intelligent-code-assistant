@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.3
+
+- Fixed the bullet formatting fix not appearing for visitors and logged-in users who had the old script cached. The formatting script and the Reader Insights admin assets were loaded with a fixed version number, so browsers and page caches kept serving the old files after an update. They now change version whenever the files change.
+
 ## 1.3.2
 
 - Fixed automatic plugin updates. The v1.2.9, v1.3.0 and v1.3.1 release ZIPs shipped with an older plugin header than their tag, so WordPress kept offering the same update after installing it. Plugin header, `package.json`, `package-lock.json` and the readme stable tag are now all 1.3.2.

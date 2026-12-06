@@ -59,6 +59,22 @@
       "type": "boolean",
       "default": false
     },
+    "assistantAccentColor": {
+      "type": "string",
+      "default": ""
+    },
+    "assistantDimPage": {
+      "type": "boolean",
+      "default": true
+    },
+    "assistantSuggestions": {
+      "type": "boolean",
+      "default": true
+    },
+    "assistantStarterQuestions": {
+      "type": "string",
+      "default": ""
+    },
     "tutorialContextOverride": {
       "type": "string",
       "default": ""

@@ -16,6 +16,62 @@ import {
 } from './analytics';
 
 const STORAGE_KEY = 'wpe_tasks';
+const PREFS_KEY = 'wpe_assistant_prefs';
+const READER_THEMES = ['auto', 'light', 'dark'];
+const READER_TEXT_SIZES = ['sm', 'md', 'lg'];
+const READER_THEME_LABELS = {
+  auto: 'Theme: match code block',
+  light: 'Theme: light',
+  dark: 'Theme: dark',
+};
+const READER_TEXT_SIZE_LABELS = {
+  sm: 'Text size: small',
+  md: 'Text size: medium',
+  lg: 'Text size: large',
+};
+
+function readReaderPrefs() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    return {
+      theme: READER_THEMES.includes(stored?.theme) ? stored.theme : 'auto',
+      size: READER_TEXT_SIZES.includes(stored?.size) ? stored.size : 'md',
+    };
+  } catch (error) {
+    return { theme: 'auto', size: 'md' };
+  }
+}
+
+function saveReaderPrefs(context) {
+  try {
+    localStorage.setItem(
+      PREFS_KEY,
+      JSON.stringify({
+        theme: context.readerTheme,
+        size: context.readerTextSize,
+      })
+    );
+  } catch (error) {
+    // Preferences are a convenience; the assistant works without storage.
+  }
+}
+
+/**
+ * Apply the reader's remembered theme and text size the first time the
+ * assistant opens in a block.
+ *
+ * @param {Object} context Block context from the Interactivity API.
+ */
+function applyReaderPrefs(context) {
+  if (context.readerPrefsApplied) {
+    return;
+  }
+
+  const prefs = readReaderPrefs();
+  context.readerTheme = prefs.theme;
+  context.readerTextSize = prefs.size;
+  context.readerPrefsApplied = true;
+}
 
 function getAIErrorMessage(response) {
   const status = Number(response?.status || 0);
@@ -49,6 +105,17 @@ function getAIErrorMessage(response) {
  */
 function* loadSuggestedQuestions(context) {
   if (context.suggestionsLoaded || context.isLoadingSuggestions) {
+    return;
+  }
+
+  // Questions written by the author are shown as they are, with no AI call.
+  if (Array.isArray(context.starterQuestions) && context.starterQuestions.length) {
+    context.suggestedQuestions = context.starterQuestions.slice(0, 3);
+    context.suggestionsLoaded = true;
+    return;
+  }
+
+  if (context.suggestionsEnabled === false) {
     return;
   }
 
@@ -145,6 +212,17 @@ const { state } = store('wpe', {
       return getContext().aiAssistantView === 'check';
     },
 
+    get readerThemeLabel() {
+      return READER_THEME_LABELS[getContext().readerTheme] || READER_THEME_LABELS.auto;
+    },
+
+    get readerTextSizeLabel() {
+      return (
+        READER_TEXT_SIZE_LABELS[getContext().readerTextSize] ||
+        READER_TEXT_SIZE_LABELS.md
+      );
+    },
+
     get expandToggleLabel() {
       const context = getContext();
       return context.isAssistantExpanded
@@ -227,6 +305,7 @@ const { state } = store('wpe', {
   actions: {
     openAssistant() {
       const context = getContext();
+      applyReaderPrefs(context);
       context.aiAssistantOpen = true;
       context.aiAssistantView = 'menu';
     },
@@ -247,8 +326,45 @@ const { state } = store('wpe', {
       context.isAssistantExpanded = !context.isAssistantExpanded;
     },
 
+    cycleReaderTheme() {
+      const context = getContext();
+      const next =
+        (READER_THEMES.indexOf(context.readerTheme) + 1) % READER_THEMES.length;
+      context.readerTheme = READER_THEMES[next];
+      saveReaderPrefs(context);
+    },
+
+    cycleReaderTextSize() {
+      const context = getContext();
+      const next =
+        (READER_TEXT_SIZES.indexOf(context.readerTextSize) + 1) %
+        READER_TEXT_SIZES.length;
+      context.readerTextSize = READER_TEXT_SIZES[next];
+      saveReaderPrefs(context);
+    },
+
+    *copyAnswer() {
+      const context = getContext();
+      const answer = String(context.codeAnswer || '').trim();
+
+      if (!answer) {
+        return;
+      }
+
+      try {
+        yield navigator.clipboard.writeText(answer);
+        context.isAnswerCopied = true;
+        yield new Promise((resolve) => setTimeout(resolve, 1800));
+      } catch (error) {
+        // Clipboard access can be blocked; the answer stays selectable.
+      } finally {
+        context.isAnswerCopied = false;
+      }
+    },
+
     *showAskCode() {
       const context = getContext();
+      applyReaderPrefs(context);
       context.aiAssistantOpen = true;
       context.aiAssistantView = 'ask';
       context.isAskingCode = true;

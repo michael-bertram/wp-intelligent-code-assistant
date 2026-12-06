@@ -21,6 +21,25 @@ $max_height                = $attributes['maxHeight'] ?? 'none';
 $show_lines                = $attributes['showLineNumbers'] ?? false;
 $highlight_lines           = $attributes['highlightLines'] ?? '';
 $enable_ai_assistant       = $attributes['enableAIAssistant'] ?? false;
+$assistant_accent          = isset( $attributes['assistantAccentColor'] ) ? sanitize_hex_color( $attributes['assistantAccentColor'] ) : '';
+$assistant_dim_page        = $attributes['assistantDimPage'] ?? true;
+$assistant_suggestions     = $attributes['assistantSuggestions'] ?? true;
+$starter_questions         = array();
+
+if ( ! empty( $attributes['assistantStarterQuestions'] ) && is_string( $attributes['assistantStarterQuestions'] ) ) {
+	foreach ( preg_split( '/\R+/', $attributes['assistantStarterQuestions'] ) as $starter_question ) {
+		$starter_question = sanitize_text_field( $starter_question );
+
+		if ( '' !== $starter_question ) {
+			$starter_questions[] = mb_substr( $starter_question, 0, 160 );
+		}
+
+		if ( 3 === count( $starter_questions ) ) {
+			break;
+		}
+	}
+}
+
 $tutorial_context_override = isset( $attributes['tutorialContextOverride'] )
 	? sanitize_textarea_field( $attributes['tutorialContextOverride'] )
 	: '';
@@ -37,10 +56,12 @@ $theme_class   = $is_dark ? 'dark-theme' : '';
 $compact_class = $is_compact ? 'is-compact' : '';
 $lines_class   = $show_lines ? 'has-line-numbers' : '';
 
+$accent_style  = $assistant_accent ? sprintf( ' --ica-accent: %s;', $assistant_accent ) : '';
 $inline_styles = sprintf(
-	'style="--editor-code-font-size: %s; --panel-max-height: %s;"',
+	'style="--editor-code-font-size: %s; --panel-max-height: %s;%s"',
 	esc_attr( $font_size ),
-	esc_attr( $max_height )
+	esc_attr( $max_height ),
+	esc_attr( $accent_style )
 );
 
 $inner_blocks = $block->parsed_block['innerBlocks'] ?? array();
@@ -104,6 +125,7 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 	data-wp-init="callbacks.initTask"
 	data-wp-class--complete="context.isComplete"
 	data-ai-assistant-enabled="<?php echo $enable_ai_assistant ? 'true' : 'false'; ?>"
+	data-ai-assistant-dim="<?php echo $assistant_dim_page ? 'true' : 'false'; ?>"
 	<?php echo $inline_styles; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	<?php
 	echo get_block_wrapper_attributes(
@@ -157,6 +179,17 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 			'codeQuestion'             => '',
 			'codeAnswer'               => '',
 			'codeQuestionError'        => '',
+			'suggestedQuestions'       => array(),
+			'suggestionsEnabled'       => (bool) $assistant_suggestions,
+			'starterQuestions'         => $starter_questions,
+			'readerTheme'              => 'auto',
+			'readerTextSize'           => 'md',
+			'isAnswerCopied'           => false,
+			'isLoadingSuggestions'     => false,
+			'suggestionsLoaded'        => false,
+			'isAssistantExpanded'      => false,
+			'expandLabel'              => __( 'Expand Code Assistant', 'intelligent-code-assistant' ),
+			'collapseLabel'            => __( 'Reduce Code Assistant size', 'intelligent-code-assistant' ),
 			'isCheckingUnderstanding'  => false,
 			'isGeneratingCheck'        => false,
 			'checkQuestion'            => isset( $generated_knowledge_check['question'] ) ? sanitize_text_field( $generated_knowledge_check['question'] ) : '',
@@ -278,6 +311,11 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 			<div
 				class="code-explanation-drawer ai-assistant-drawer"
 				data-wp-bind--hidden="!context.aiAssistantOpen"
+				data-wp-class--is-expanded="context.isAssistantExpanded"
+				data-wp-bind--data-reader-theme="context.readerTheme"
+				data-wp-bind--data-reader-size="context.readerTextSize"
+				data-reader-theme="auto"
+				data-reader-size="md"
 			>
 				<div class="explanation-inner ai-assistant-inner">
 					<div class="explanation-header ai-assistant-header">
@@ -286,12 +324,57 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 							<span><?php esc_html_e( 'Code Assistant', 'intelligent-code-assistant' ); ?></span>
 						</div>
 
-						<button
-							type="button"
-							class="explanation-close-btn"
-							data-wp-on--click="actions.closeAssistant"
-							aria-label="<?php esc_attr_e( 'Close Code Assistant', 'intelligent-code-assistant' ); ?>"
-						>&times;</button>
+						<div class="ai-assistant-header-actions">
+							<button
+								type="button"
+								class="explanation-close-btn ai-assistant-pref-btn"
+								data-wp-on--click="actions.cycleReaderTheme"
+								data-wp-bind--aria-label="state.readerThemeLabel"
+								data-wp-bind--title="state.readerThemeLabel"
+								aria-label="<?php esc_attr_e( 'Theme: match code block', 'intelligent-code-assistant' ); ?>"
+								title="<?php esc_attr_e( 'Theme: match code block', 'intelligent-code-assistant' ); ?>"
+							>
+								<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>
+							</button>
+
+							<button
+								type="button"
+								class="explanation-close-btn ai-assistant-pref-btn ai-assistant-size-btn"
+								data-wp-on--click="actions.cycleReaderTextSize"
+								data-wp-bind--aria-label="state.readerTextSizeLabel"
+								data-wp-bind--title="state.readerTextSizeLabel"
+								aria-label="<?php esc_attr_e( 'Text size: medium', 'intelligent-code-assistant' ); ?>"
+								title="<?php esc_attr_e( 'Text size: medium', 'intelligent-code-assistant' ); ?>"
+							>
+								<span aria-hidden="true"><small>A</small><strong>A</strong></span>
+							</button>
+
+							<button
+								type="button"
+								class="explanation-close-btn ai-assistant-expand-btn"
+								data-wp-on--click="actions.toggleAssistantExpanded"
+								data-wp-bind--aria-pressed="context.isAssistantExpanded"
+								data-wp-bind--aria-label="state.expandToggleLabel"
+								data-wp-bind--title="state.expandToggleLabel"
+								aria-pressed="false"
+								aria-label="<?php esc_attr_e( 'Expand Code Assistant', 'intelligent-code-assistant' ); ?>"
+								title="<?php esc_attr_e( 'Expand Code Assistant', 'intelligent-code-assistant' ); ?>"
+							>
+								<span data-wp-bind--hidden="context.isAssistantExpanded" aria-hidden="true">
+									<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5l-4.5 4.5M2.5 13.5L7 9"/></svg>
+								</span>
+								<span data-wp-bind--hidden="!context.isAssistantExpanded" hidden aria-hidden="true">
+									<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M13.5 6.5h-4v-4M2.5 9.5h4v4M9.5 6.5l4-4M6.5 9.5l-4 4"/></svg>
+								</span>
+							</button>
+
+							<button
+								type="button"
+								class="explanation-close-btn"
+								data-wp-on--click="actions.closeAssistant"
+								aria-label="<?php esc_attr_e( 'Close Code Assistant', 'intelligent-code-assistant' ); ?>"
+							>&times;</button>
+						</div>
 					</div>
 
 					<div class="ai-assistant-view" data-wp-bind--hidden="!state.isAssistantMenu">
@@ -383,6 +466,25 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 						</button>
 						<h3><?php esc_html_e( 'Ask about this code', 'intelligent-code-assistant' ); ?></h3>
 
+						<div class="ask-code-suggestions-loading" role="status" data-wp-bind--hidden="!context.isLoadingSuggestions" hidden>
+							<?php esc_html_e( 'Thinking of questions you could ask…', 'intelligent-code-assistant' ); ?>
+						</div>
+
+						<div class="ask-code-suggestions" data-wp-bind--hidden="!context.suggestedQuestions.length" hidden>
+							<p class="ask-code-suggestions-label"><span aria-hidden="true">✦</span> <?php esc_html_e( 'Try asking', 'intelligent-code-assistant' ); ?></p>
+							<div class="ask-code-suggestion-list">
+								<template data-wp-each="context.suggestedQuestions">
+									<button
+										type="button"
+										class="ask-code-suggestion"
+										data-wp-on--click="actions.askSuggestedQuestion"
+										data-wp-bind--disabled="context.isSubmittingQuestion"
+										data-wp-text="context.item"
+									></button>
+								</template>
+							</div>
+						</div>
+
 						<label for="<?php echo esc_attr( $persistent_id . '-question' ); ?>" class="ask-code-label">
 							<?php esc_html_e( 'What would you like to know?', 'intelligent-code-assistant' ); ?>
 						</label>
@@ -409,7 +511,13 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 						</div>
 
 						<div class="ask-code-response" data-wp-bind--hidden="!context.codeAnswer">
-							<div class="ask-code-response-title"><?php esc_html_e( 'Answer', 'intelligent-code-assistant' ); ?></div>
+							<div class="ask-code-response-head">
+								<div class="ask-code-response-title"><?php esc_html_e( 'Answer', 'intelligent-code-assistant' ); ?></div>
+								<button type="button" class="ask-code-copy-answer" data-wp-on--click="actions.copyAnswer">
+									<span data-wp-bind--hidden="context.isAnswerCopied"><?php esc_html_e( 'Copy answer', 'intelligent-code-assistant' ); ?></span>
+									<span data-wp-bind--hidden="!context.isAnswerCopied" hidden><?php esc_html_e( 'Copied', 'intelligent-code-assistant' ); ?></span>
+								</button>
+							</div>
 							<p data-wp-text="context.codeAnswer"></p>
 						</div>
 

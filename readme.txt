@@ -44,6 +44,11 @@ Reader Insights surfaces interaction counts, commonly explained lines, repeated 
 == Changelog ==
 
 = 1.3.3 =
+* Redesigned the Code Assistant modal: accent-coloured header, larger default and expanded sizes, and the page fades around the focused code block.
+* Redesigned the suggested questions in Ask about this code.
+* New block settings for accent colour, dimming the page, AI suggested questions and your own starter questions.
+* New reader controls: light, dark or match-the-code-block theme, text size and a Copy answer button.
+* Reorganised the block sidebar into Assistant, Code and Appearance panels, and removed the duplicate post sidebar summary.
 * Fixed updated scripts not reaching browsers: the response formatting script is now versioned by file so the bullet fix shows after an update without clearing caches.
 
 = 1.3.2 =

@@ -3,6 +3,14 @@
 ## 1.3.3
 
 - Fixed the bullet formatting fix not appearing for visitors and logged-in users who had the old script cached. The formatting script and the Reader Insights admin assets were loaded with a fixed version number, so browsers and page caches kept serving the old files after an update. They now change version whenever the files change.
+- Reorganised the block sidebar into three panels: Assistant (status, AI suggestions, your own starter questions), Code (auto-fill, filename, language, highlight, line numbers) and Appearance (theme, compact, height, font size, accent colour, dim page).
+- Removed the duplicate readiness summary from the post sidebar. Each snippet card in the Code Assistant workspace now has an "Edit Code Example" link instead. Removed the unused Reader Insights sidebar panel file.
+- Fixed "Explain selected line" showing in the assistant menu before a line was selected.
+- Restyled the Code Assistant modal: accent-coloured header, blue-tinted panel, larger default size (about 520px) and a roomier expanded size (about 880px).
+- The rest of the page now fades while the assistant is open, leaving the focused code block bright. Press Escape to close the assistant.
+- Redesigned the suggested questions in "Ask about this code" as accent chips, distinct from the knowledge check answers.
+- New block settings: accent colour and dim the page on/off (Appearance), and AI suggested questions on/off and your own starter questions, up to three, shown instead of AI suggestions (Assistant).
+- New reader controls in the assistant header: light, dark or match-the-code-block theme, text size, and a Copy answer button on Ask answers. Choices are remembered in the browser.
 
 ## 1.3.2
 

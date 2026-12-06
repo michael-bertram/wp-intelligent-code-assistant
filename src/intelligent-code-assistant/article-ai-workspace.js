@@ -261,6 +261,16 @@ function Status({ block, contextValidated = true }) {
     );
 }
 
+function getCodeExampleEditUrl(id) {
+    const adminBase = typeof window.ajaxurl === 'string' && window.ajaxurl
+        ? window.ajaxurl
+        : window.location.href;
+    const url = new URL('post.php', new URL(adminBase, window.location.href));
+    url.searchParams.set('post', String(id));
+    url.searchParams.set('action', 'edit');
+    return url.href;
+}
+
 function SnippetCard({ item, tutorialTitle, tutorialPostId, onChanged }) {
     const [canonical, setCanonical] = useState(null);
     const [loading, setLoading] = useState(Boolean(item.codeExampleId));
@@ -374,9 +384,16 @@ function SnippetCard({ item, tutorialTitle, tutorialPostId, onChanged }) {
                     <h3>{canonical ? extractCanonicalSnippet(canonical).title : __('Code snippet', 'intelligent-code-assistant')}</h3>
                     <p>{canonical ? (extractCanonicalSnippet(canonical).language || __('Language not set', 'intelligent-code-assistant')) : __('Language not set', 'intelligent-code-assistant')}</p>
                 </div>
-                <Button variant="tertiary" onClick={() => selectBlock(item.clientId)}>
-                    {__('Show in article', 'intelligent-code-assistant')}
-                </Button>
+                <div className="ica-ai-workspace__card-links">
+                    {item.codeExampleId > 0 && (
+                        <Button variant="tertiary" href={getCodeExampleEditUrl(item.codeExampleId)}>
+                            {__('Edit Code Example', 'intelligent-code-assistant')}
+                        </Button>
+                    )}
+                    <Button variant="tertiary" onClick={() => selectBlock(item.clientId)}>
+                        {__('Show in article', 'intelligent-code-assistant')}
+                    </Button>
+                </div>
             </div>
             {loading ? <Spinner /> : canonical && <Status block={canonical} contextValidated={item.codeExampleId > 0 ? articleContextValidated : true} />}
             {item.codeExampleId > 0 && !articleContextValidated && (
@@ -527,175 +544,6 @@ function useArticleCodeStatus() {
     return { snippets, linked, loading, ready, complete, statuses };
 }
 
-function ArticlePostSummary() {
-    const { snippets, linked, loading, ready, statuses } = useArticleCodeStatus();
-    const [host, setHost] = useState(null);
-    const [expanded, setExpanded] = useState(false);
-
-    useEffect(() => {
-        let mountedHost = null;
-        const ensureHost = () => {
-            // Locate the trash button / container at the bottom of the status panel
-            const trashControl = document.querySelector(
-                '.editor-post-trash, .editor-post-trash-button, .edit-post-post-trash'
-            );
-            const trashRow = trashControl?.closest('.editor-post-trash, .editor-post-trash-button, .edit-post-post-trash')
-                || trashControl;
-            const container = trashRow?.parentElement;
-
-            if (!trashRow || !container) {
-                if (mountedHost && !mountedHost.isConnected) {
-                    mountedHost = null;
-                    setHost(null);
-                }
-                return;
-            }
-
-            // Hide any legacy standalone readiness text nodes right above the trash button
-            Array.from(container.children).forEach((node) => {
-                if (node.classList.contains('ica-post-summary-host')) return;
-                const text = (node.textContent || '').trim();
-                if (/^\d+\/\d+ Code Snippets ready$/i.test(text)) {
-                    node.style.display = 'none';
-                }
-            });
-
-            const existingHosts = Array.from(document.querySelectorAll('.ica-post-summary-host'));
-            if (mountedHost?.parentElement === container && mountedHost.nextElementSibling === trashRow) {
-                existingHosts.forEach((candidate) => {
-                    if (candidate !== mountedHost) candidate.remove();
-                });
-                return;
-            }
-
-            const reusableHost = existingHosts.find((candidate) => candidate.parentElement === container) || null;
-            existingHosts.forEach((candidate) => {
-                if (candidate !== reusableHost) candidate.remove();
-            });
-
-            mountedHost?.remove();
-            mountedHost = reusableHost || document.createElement('div');
-            mountedHost.className = 'ica-post-summary-host';
-
-            // Insert directly above the trash row
-            container.insertBefore(mountedHost, trashRow);
-            setHost(mountedHost);
-        };
-
-        ensureHost();
-        const observer = new MutationObserver(ensureHost);
-        observer.observe(document.body, { childList: true, subtree: true });
-        return () => {
-            observer.disconnect();
-            mountedHost?.remove();
-        };
-    }, []);
-
-    if (!host || !snippets.length) return null;
-
-    const articleItems = snippets.map((item, index) => ({
-        ...item,
-        status: statuses[index],
-        title: item.codeExampleId
-            ? (linked[item.codeExampleId]?.title || `#${item.codeExampleId}`)
-            : getTitle(item.block),
-    }));
-
-    const editUrl = (id) => {
-        const adminBase = typeof window.ajaxurl === 'string' && window.ajaxurl
-            ? window.ajaxurl
-            : window.location.href;
-        const absoluteAdminBase = new URL(adminBase, window.location.href);
-        const url = new URL('post.php', absoluteAdminBase);
-        url.searchParams.set('post', String(id));
-        url.searchParams.set('action', 'edit');
-        return url.href;
-    };
-
-    return createPortal(
-        <section className="ica-post-summary" aria-label={__('Code Assistant article summary', 'intelligent-code-assistant')}>
-    <div className="ica-post-summary-row">
-        {/* Left Column: Label */}
-        <span className="ica-post-summary__label">{__('Readiness', 'intelligent-code-assistant')}</span>
-
-        {/* Right Column: Toggle Control */}
-        <div className="ica-post-summary-row__right">
-            <button
-    type="button"
-    className="ica-post-summary__toggle"
-    aria-expanded={expanded}
-    onClick={() => setExpanded((previous) => !previous)}
->
-    <span className={`ica-post-summary__count ${!loading && ready === snippets.length ? 'is-ready' : 'needs-attention'}`}>
-        {loading ? __('Checking…', 'intelligent-code-assistant') : `${ready}/${snippets.length} ${__('ready', 'intelligent-code-assistant')}`}
-    </span>
-    <svg 
-        className={`ica-post-summary__chevron ${expanded ? 'is-expanded' : ''}`}
-        width="12" 
-        height="12" 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        strokeWidth="2" 
-        strokeLinecap="round" 
-        strokeLinejoin="round"
-        aria-hidden="true"
-    >
-        <polyline points="6 9 12 15 18 9"></polyline>
-    </svg>
-</button>
-
-        </div>
-        
-    </div>
-
-    {expanded && (
-        <div className="ica-post-summary__body">
-            {articleItems.length > 0 && (
-                <div className="ica-post-summary__links">
-                    <strong>{__('CODE SNIPPETS IN THIS ARTICLE', 'intelligent-code-assistant')}</strong>
-                    <ul>
-                        {articleItems.map((item, index) => {
-                            const status = item.status;
-                            const stateLabel = loading
-                                ? __('Checking…', 'intelligent-code-assistant')
-                                : status?.ready
-                                    ? __('Complete for this article', 'intelligent-code-assistant')
-                                    : status
-                                        ? (status.codeChanged
-                                            ? __('Explanations need updating', 'intelligent-code-assistant')
-                                            : status.assistanceReady
-                                                ? __('Needs article-context validation', 'intelligent-code-assistant')
-                                                : __('Needs explanations', 'intelligent-code-assistant'))
-                                        : __('Status unavailable', 'intelligent-code-assistant');
-                            const href = item.codeExampleId
-                                ? editUrl(item.codeExampleId)
-                                : '';
-                            return (
-                                <li key={`${item.clientId}-${index}`}>
-                                    <span className={`ica-post-summary__state ${status?.ready ? 'is-ready' : 'needs-attention'}`} aria-hidden="true">
-                                        {loading ? '○' : status?.ready ? '✓' : '⚠'}
-                                    </span>
-                                    {href ? (
-                                        <a href={href} title={__('Edit linked Code Example', 'intelligent-code-assistant')}>
-                                            {item.title}
-                                            <span className="ica-post-summary__external" aria-hidden="true">↗</span>
-                                        </a>
-                                    ) : <span>{item.title}</span>}
-                                    <span className="ica-post-summary__state-label">{stateLabel}</span>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-            )}
-        </div>
-    )}
-</section>,
-        host
-    );
-}
-
 function CodeAssistantToolbar() {
     const { snippets, loading, ready, complete, statuses } = useArticleCodeStatus();
     const [toolbarHost, setToolbarHost] = useState(null);
@@ -817,5 +665,3 @@ registerPlugin('ica-article-ai-workspace', {
 });
 
 registerPlugin('ica-code-assistant-toolbar', { render: CodeAssistantToolbar });
-
-registerPlugin('ica-code-assistant-post-summary', { render: ArticlePostSummary });

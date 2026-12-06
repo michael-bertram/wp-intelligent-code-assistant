@@ -15,6 +15,7 @@ add_action( 'admin_enqueue_scripts', function ( $hook_suffix ) {
 	$version = intelligent_code_assistant_asset_version( 'assets/reader-insights-admin.js' );
 	wp_enqueue_style( 'intelligent-code-assistant-reader-insights-admin', plugin_dir_url( $plugin_file ) . 'assets/reader-insights-admin.css', array(), $version );
 	wp_enqueue_style( 'intelligent-code-assistant-reader-insights-workspace', plugin_dir_url( $plugin_file ) . 'assets/reader-insights-workspace.css', array( 'intelligent-code-assistant-reader-insights-admin' ), $version );
+	wp_enqueue_style( 'intelligent-code-assistant-insights-dashboard', plugin_dir_url( $plugin_file ) . 'assets/insights-dashboard.css', array( 'intelligent-code-assistant-reader-insights-workspace' ), intelligent_code_assistant_asset_version( 'assets/insights-dashboard.css' ) );
 	wp_enqueue_script( 'intelligent-code-assistant-reader-insights-admin', plugin_dir_url( $plugin_file ) . 'assets/reader-insights-admin.js', array(), $version, true );
 
 	$is_code_example_screen = 'intelligent-code-assistant-code-examples' === $page;

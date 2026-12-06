@@ -2,6 +2,11 @@
 
 ## 1.3.3
 
+- Redesigned the Intelligent Code dashboard. The Overview is now a live dashboard with headline numbers, an interactions-over-time chart, most active articles, most asked questions and snippets that still need an explanation.
+- Added a date range filter (7, 30, 90 days or all time) to the Overview, Reader Insights and Code Snippet Insights screens, including each article and snippet detail page.
+- Added an interactions-over-time chart and a most asked reader questions list to every insights screen. Questions asked using a suggested question are marked, and new questions record whether they were suggested or typed.
+- Added CSV export for articles and reader questions. Cells are escaped so they cannot run as spreadsheet formulas.
+- Moved the inline styles on the insights screens into shared CSS so all three screens look consistent.
 - Fixed the bullet formatting fix not appearing for visitors and logged-in users who had the old script cached. The formatting script and the Reader Insights admin assets were loaded with a fixed version number, so browsers and page caches kept serving the old files after an update. They now change version whenever the files change.
 - Reorganised the block sidebar into three panels: Assistant (status, AI suggestions, your own starter questions), Code (auto-fill, filename, language, highlight, line numbers) and Appearance (theme, compact, height, font size, accent colour, dim page).
 - Removed the duplicate readiness summary from the post sidebar. Each snippet card in the Code Assistant workspace now has an "Edit Code Example" link instead. Removed the unused Reader Insights sidebar panel file.

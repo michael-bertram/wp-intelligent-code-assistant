@@ -21,7 +21,7 @@ if ( ! function_exists( 'intelligent_code_assistant_asset_version' ) ) {
 		$file  = dirname( __DIR__ ) . '/' . ltrim( $relative_path, '/' );
 		$mtime = is_readable( $file ) ? filemtime( $file ) : false;
 
-		return $mtime ? (string) $mtime : '1.3.3';
+		return $mtime ? (string) $mtime : '2.0.0';
 	}
 }
 

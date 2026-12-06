@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.3
+## 2.0.0
 
 - Redesigned the Intelligent Code dashboard. The Overview is now a live dashboard with headline numbers, an interactions-over-time chart, most active articles, most asked questions and snippets that still need an explanation.
 - Added a date range filter (7, 30, 90 days or all time) to the Overview, Reader Insights and Code Snippet Insights screens, including each article and snippet detail page.

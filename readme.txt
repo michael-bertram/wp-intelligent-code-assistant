@@ -1,7 +1,7 @@
 === WP Intelligent Code Assistant ===
 Contributors:      michael-bertram
 Tags:              code, artificial intelligence, interactivity, developer tools, blocks
-Stable tag:        1.3.2
+Stable tag:        1.3.3
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,14 @@ No. Public reader assistance is designed to work for logged-out visitors. Public
 Reader Insights surfaces interaction counts, commonly explained lines, repeated questions, knowledge-check activity, article context, and aggregated Code Example analytics.
 
 == Changelog ==
+
+= 1.3.3 =
+* Redesigned the Code Assistant modal: accent-coloured header, larger default and expanded sizes, and the page fades around the focused code block.
+* Redesigned the suggested questions in Ask about this code.
+* New block settings for accent colour, dimming the page, AI suggested questions and your own starter questions.
+* New reader controls: light, dark or match-the-code-block theme, text size and a Copy answer button.
+* Reorganised the block sidebar into Assistant, Code and Appearance panels, and removed the duplicate post sidebar summary.
+* Fixed updated scripts not reaching browsers: the response formatting script is now versioned by file so the bullet fix shows after an update without clearing caches.
 
 = 1.3.2 =
 * Fixed automatic updates: previous release packages carried an older version number, so WordPress kept offering the same update.

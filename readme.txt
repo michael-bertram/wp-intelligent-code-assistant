@@ -1,7 +1,7 @@
 === WP Intelligent Code Assistant ===
 Contributors:      michael-bertram
 Tags:              code, artificial intelligence, interactivity, developer tools, blocks
-Stable tag:        1.3.2
+Stable tag:        1.3.3
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,9 @@ No. Public reader assistance is designed to work for logged-out visitors. Public
 Reader Insights surfaces interaction counts, commonly explained lines, repeated questions, knowledge-check activity, article context, and aggregated Code Example analytics.
 
 == Changelog ==
+
+= 1.3.3 =
+* Fixed updated scripts not reaching browsers: the response formatting script is now versioned by file so the bullet fix shows after an update without clearing caches.
 
 = 1.3.2 =
 * Fixed automatic updates: previous release packages carried an older version number, so WordPress kept offering the same update.

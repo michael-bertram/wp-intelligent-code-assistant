@@ -1,7 +1,7 @@
 === WP Intelligent Code Assistant ===
 Contributors:      michael-bertram
 Tags:              code, artificial intelligence, interactivity, developer tools, blocks
-Stable tag:        1.3.3
+Stable tag:        2.0.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,7 +43,7 @@ Reader Insights surfaces interaction counts, commonly explained lines, repeated 
 
 == Changelog ==
 
-= 1.3.3 =
+= 2.0.0 =
 * Redesigned the Intelligent Code dashboard. The Overview is now a live dashboard with headline numbers, an interactions-over-time chart, most active articles, most asked questions and snippets that still need an explanation.
 * Added a date range filter (7, 30, 90 days or all time) to the Overview, Reader Insights and Code Snippet Insights screens, including each article and snippet detail page.
 * Added an interactions-over-time chart and a most asked reader questions list to every insights screen. Questions asked using a suggested question are marked, and new questions record whether they were suggested or typed.

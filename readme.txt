@@ -44,6 +44,11 @@ Reader Insights surfaces interaction counts, commonly explained lines, repeated 
 == Changelog ==
 
 = 1.3.3 =
+* Redesigned the Intelligent Code dashboard. The Overview is now a live dashboard with headline numbers, an interactions-over-time chart, most active articles, most asked questions and snippets that still need an explanation.
+* Added a date range filter (7, 30, 90 days or all time) to the Overview, Reader Insights and Code Snippet Insights screens, including each article and snippet detail page.
+* Added an interactions-over-time chart and a most asked reader questions list to every insights screen. Questions asked using a suggested question are marked, and new questions record whether they were suggested or typed.
+* Added CSV export for articles and reader questions. Cells are escaped so they cannot run as spreadsheet formulas.
+* Moved the inline styles on the insights screens into shared CSS so all three screens look consistent.
 * Redesigned the Code Assistant modal: accent-coloured header, larger default and expanded sizes, and the page fades around the focused code block.
 * Redesigned the suggested questions in Ask about this code.
 * New block settings for accent colour, dimming the page, AI suggested questions and your own starter questions.

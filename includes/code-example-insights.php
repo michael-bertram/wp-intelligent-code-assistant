@@ -100,7 +100,7 @@ function intelligent_code_assistant_get_code_example_article_ids( $code_example_
 }
 
 /** Build deterministic analytics for one semantic Code Snippet. */
-function intelligent_code_assistant_get_code_example_analytics_summary( $code_example_id ) {
+function intelligent_code_assistant_get_code_example_analytics_summary( $code_example_id, $range = null ) {
 	global $wpdb;
 	$code_example_id = absint( $code_example_id );
 	$table_name      = $wpdb->prefix . 'ica_analytics';
@@ -125,10 +125,9 @@ function intelligent_code_assistant_get_code_example_analytics_summary( $code_ex
 			WHERE analytics.code_example_id = %d
 				AND analytics.post_id > 0
 				AND article.post_type <> 'revision'
-				AND article.post_status NOT IN ('trash', 'auto-draft')
-			ORDER BY analytics.id ASC",
+				AND article.post_status NOT IN ('trash', 'auto-draft')",
 			$code_example_id
-		),
+		) . ( is_array( $range ) ? intelligent_code_assistant_range_sql( $range ) : '' ) . ' ORDER BY analytics.id ASC',
 		ARRAY_A
 	);
 	$articles = array();
@@ -207,7 +206,8 @@ function intelligent_code_assistant_render_code_example_insights_page() {
 	if ( $id ) { intelligent_code_assistant_render_code_example_insights_detail( $id ); return; }
 	global $wpdb;
 	$table = $wpdb->prefix . 'ica_analytics';
-	$rows = $wpdb->get_results(
+	$range = intelligent_code_assistant_get_insights_range();
+	$rows  = $wpdb->get_results(
 		"SELECT analytics.code_example_id, COUNT(*) interactions,
 			COUNT(DISTINCT analytics.post_id) articles,
 			SUM(analytics.event_type = 'ask_question') questions,
@@ -221,26 +221,63 @@ function intelligent_code_assistant_render_code_example_insights_page() {
 			AND snippet.post_type = 'code_snippet'
 			AND snippet.post_status NOT IN ('trash', 'auto-draft')
 			AND article.post_type <> 'revision'
-			AND article.post_status NOT IN ('trash', 'auto-draft')
+			AND article.post_status NOT IN ('trash', 'auto-draft')" . intelligent_code_assistant_range_sql( $range ) . '
 		GROUP BY analytics.code_example_id
-		ORDER BY interactions DESC",
+		ORDER BY interactions DESC',
 		ARRAY_A
-	);
+	); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+	$visible = array();
+	foreach ( (array) $rows as $row ) {
+		$eid = absint( $row['code_example_id'] );
+		if ( 'code_snippet' === get_post_type( $eid ) && ! in_array( get_post_status( $eid ), array( 'trash', 'auto-draft' ), true ) && current_user_can( 'edit_post', $eid ) ) {
+			$visible[] = $row;
+		}
+	}
+
+	$sum = static function ( $key ) use ( $visible ) { return (int) array_sum( wp_list_pluck( $visible, $key ) ); };
+	$questions = intelligent_code_assistant_get_top_questions( $range, 6 );
+	$series    = intelligent_code_assistant_get_daily_series( $range );
 	?>
 	<div class="wrap ica-insights-workspace ica-code-example-insights">
 		<header class="ica-page-header ica-page-header--overview ica-page-header--brand"><?php intelligent_code_assistant_render_admin_brand(); ?></header>
 		<section class="ica-detail-intro ica-detail-intro--overview"><span class="ica-detail-kicker"><?php esc_html_e( 'Analytics', 'intelligent-code-assistant' ); ?></span><h1><?php esc_html_e( 'Code Snippet Insights', 'intelligent-code-assistant' ); ?></h1></section>
 		<p class="ica-page-intro"><?php esc_html_e( 'Concept-level interaction data aggregated across every article that references the same canonical Code Snippet. Counts are actions, not unique readers.', 'intelligent-code-assistant' ); ?></p>
-		<?php if ( $rows ) : ?>
+
+		<div class="ica-dash-toolbar">
+			<?php intelligent_code_assistant_render_range_filter( array( 'page' => 'intelligent-code-assistant-code-examples' ), $range ); ?>
+		</div>
+
+		<?php if ( $visible ) : ?>
+			<?php
+			intelligent_code_assistant_render_stat_cards(
+				array(
+					array( 'label' => __( 'Snippets with activity', 'intelligent-code-assistant' ), 'value' => count( $visible ) ),
+					array( 'label' => __( 'Interactions', 'intelligent-code-assistant' ), 'value' => $sum( 'interactions' ) ),
+					array( 'label' => __( 'Reader questions', 'intelligent-code-assistant' ), 'value' => $sum( 'questions' ) ),
+					array( 'label' => __( 'Line explanations', 'intelligent-code-assistant' ), 'value' => $sum( 'line_explains' ) ),
+				)
+			);
+			?>
+			<div class="ica-insights-grid">
+				<section class="ica-card ica-insights-section">
+					<?php intelligent_code_assistant_render_card_heading( __( 'Interactions over time', 'intelligent-code-assistant' ) ); ?>
+					<?php intelligent_code_assistant_render_trend_chart( $series ); ?>
+				</section>
+				<section class="ica-card ica-insights-section">
+					<?php intelligent_code_assistant_render_card_heading( __( 'Most asked questions', 'intelligent-code-assistant' ) ); ?>
+					<?php intelligent_code_assistant_render_question_list( $questions ); ?>
+				</section>
+			</div>
 			<section class="ica-insights-section" aria-labelledby="ica-code-example-activity-heading">
-				<h2 id="ica-code-example-activity-heading" class="screen-reader-text"><?php esc_html_e( 'Code Snippet activity', 'intelligent-code-assistant' ); ?></h2>
+				<div class="ica-section-heading"><h2 id="ica-code-example-activity-heading"><?php esc_html_e( 'Code Snippet activity', 'intelligent-code-assistant' ); ?></h2><span class="ica-section-count"><?php echo esc_html( count( $visible ) ); ?></span></div>
 				<div class="ica-table-wrap"><table class="widefat striped ica-insights-table"><thead><tr><th><?php esc_html_e( 'Code Snippet', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Interactions', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Articles', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Questions', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Line explains', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Last activity', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Actions', 'intelligent-code-assistant' ); ?></th></tr></thead><tbody>
-				<?php foreach ( $rows as $row ) : $eid = absint( $row['code_example_id'] ); if ( 'code_snippet' !== get_post_type( $eid ) || in_array( get_post_status( $eid ), array( 'trash', 'auto-draft' ), true ) || ! current_user_can( 'edit_post', $eid ) ) { continue; } $url = add_query_arg( array( 'page' => 'intelligent-code-assistant-code-examples', 'code_example_id' => $eid ), admin_url( 'admin.php' ) ); $article_count = count( intelligent_code_assistant_get_code_example_article_ids( $eid ) ); ?>
-					<tr><td><strong><?php echo esc_html( get_the_title( $eid ) ?: sprintf( __( 'Code Snippet #%d', 'intelligent-code-assistant' ), $eid ) ); ?></strong></td><td><?php echo esc_html( (int) $row['interactions'] ); ?></td><td><?php echo esc_html( $article_count ); ?></td><td><?php echo esc_html( (int) $row['questions'] ); ?></td><td><?php echo esc_html( (int) $row['line_explains'] ); ?></td><td><?php echo esc_html( $row['last_activity'] ? mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $row['last_activity'] ) : '—' ); ?></td><td><a class="ica-action-link" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'View insights', 'intelligent-code-assistant' ); ?></a></td></tr>
+				<?php foreach ( $visible as $row ) : $eid = absint( $row['code_example_id'] ); $url = add_query_arg( array( 'page' => 'intelligent-code-assistant-code-examples', 'code_example_id' => $eid, 'range' => $range['key'] ), admin_url( 'admin.php' ) ); $article_count = count( intelligent_code_assistant_get_code_example_article_ids( $eid ) ); ?>
+					<tr><td><strong><?php echo esc_html( get_the_title( $eid ) ?: sprintf( __( 'Code Snippet #%d', 'intelligent-code-assistant' ), $eid ) ); ?></strong></td><td><?php echo esc_html( number_format_i18n( (int) $row['interactions'] ) ); ?></td><td><?php echo esc_html( $article_count ); ?></td><td><?php echo esc_html( number_format_i18n( (int) $row['questions'] ) ); ?></td><td><?php echo esc_html( number_format_i18n( (int) $row['line_explains'] ) ); ?></td><td><?php echo esc_html( $row['last_activity'] ? mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $row['last_activity'] ) : '—' ); ?></td><td><a class="ica-action-link" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'View insights', 'intelligent-code-assistant' ); ?></a></td></tr>
 				<?php endforeach; ?></tbody></table></div>
 			</section>
 		<?php else : ?>
-			<div class="ica-empty-state"><h2><?php esc_html_e( 'No Code Snippet activity yet', 'intelligent-code-assistant' ); ?></h2><p><?php esc_html_e( 'Interactions will appear here once readers use canonical Code Snippets in published articles.', 'intelligent-code-assistant' ); ?></p></div>
+			<div class="ica-empty-state"><h2><?php esc_html_e( 'No Code Snippet activity in this period', 'intelligent-code-assistant' ); ?></h2><p><?php esc_html_e( 'Try a longer date range, or check back once readers use canonical Code Snippets in published articles.', 'intelligent-code-assistant' ); ?></p></div>
 		<?php endif; ?>
 	</div>
 	<?php
@@ -250,22 +287,44 @@ function intelligent_code_assistant_render_code_example_insights_page() {
 function intelligent_code_assistant_render_code_example_insights_detail( $id ) {
 	$post = get_post( $id );
 	if ( ! $post || 'code_snippet' !== $post->post_type || in_array( $post->post_status, array( 'trash', 'auto-draft' ), true ) || ! current_user_can( 'edit_post', $id ) ) { wp_die( esc_html__( 'You are not allowed to view insights for this Code Snippet.', 'intelligent-code-assistant' ) ); }
-	$s = intelligent_code_assistant_get_code_example_analytics_summary( $id );
-	$back = add_query_arg( 'page', 'intelligent-code-assistant-code-examples', admin_url( 'admin.php' ) );
-	$stats = array( __( 'Interactions', 'intelligent-code-assistant' ) => $s['totalInteractions'], __( 'Articles', 'intelligent-code-assistant' ) => count( $s['articles'] ), __( 'Questions', 'intelligent-code-assistant' ) => $s['events']['ask_question'], __( 'Line explains', 'intelligent-code-assistant' ) => $s['events']['explain_line'], __( 'Correct rate', 'intelligent-code-assistant' ) => $s['knowledgeChecks']['correctRate'] . '%' );
+	$range     = intelligent_code_assistant_get_insights_range();
+	$s         = intelligent_code_assistant_get_code_example_analytics_summary( $id, $range );
+	$series    = intelligent_code_assistant_get_daily_series( $range, array( 'code_example_id' => $id ) );
+	$questions = intelligent_code_assistant_get_top_questions( $range, 10, array( 'code_example_id' => $id ) );
+	$back      = add_query_arg( array( 'page' => 'intelligent-code-assistant-code-examples', 'range' => $range['key'] ), admin_url( 'admin.php' ) );
+	$with_activity = count( array_filter( $s['articles'], static fn( $a ) => $a['interactions'] > 0 ) );
 	?>
 	<div class="wrap ica-insights-workspace ica-code-example-insights ica-insights-detail">
 		<header class="ica-page-header ica-page-header--detail ica-page-header--banner"><nav class="ica-back-nav"><a href="<?php echo esc_url( $back ); ?>">&larr; <?php esc_html_e( 'Back to Code Snippet Insights', 'intelligent-code-assistant' ); ?></a></nav><div class="ica-header-summary"><a class="button" href="<?php echo esc_url( get_edit_post_link( $id ) ); ?>"><?php esc_html_e( 'Edit Code Snippet', 'intelligent-code-assistant' ); ?></a></div></header>
-		<section class="ica-detail-intro"><span class="ica-detail-kicker"><?php esc_html_e( 'Code Snippet Insights', 'intelligent-code-assistant' ); ?></span><h1><?php echo esc_html( get_the_title( $id ) ?: sprintf( __( 'Code Snippet #%d', 'intelligent-code-assistant' ), $id ) ); ?></h1><p><?php printf( esc_html__( '%1$d recorded interactions across %2$d article(s). These are actions, not unique readers.', 'intelligent-code-assistant' ), (int) $s['totalInteractions'], count( $s['articles'] ) ); ?></p></section>
-		<div class="ica-stat-grid">
-			<?php foreach ( $stats as $label => $value ) : ?><div class="ica-stat-card"><strong><?php echo esc_html( $value ); ?></strong><span><?php echo esc_html( $label ); ?></span></div><?php endforeach; ?>
+		<section class="ica-detail-intro"><span class="ica-detail-kicker"><?php esc_html_e( 'Code Snippet Insights', 'intelligent-code-assistant' ); ?></span><h1><?php echo esc_html( get_the_title( $id ) ?: sprintf( __( 'Code Snippet #%d', 'intelligent-code-assistant' ), $id ) ); ?></h1><p><?php printf( esc_html__( '%1$d recorded interactions across %2$d article(s) in this period. These are actions, not unique readers.', 'intelligent-code-assistant' ), (int) $s['totalInteractions'], $with_activity ); ?></p></section>
+
+		<div class="ica-dash-toolbar">
+			<?php intelligent_code_assistant_render_range_filter( array( 'page' => 'intelligent-code-assistant-code-examples', 'code_example_id' => $id ), $range ); ?>
 		</div>
+
+		<?php
+		intelligent_code_assistant_render_stat_cards(
+			array(
+				array( 'label' => __( 'Interactions', 'intelligent-code-assistant' ), 'value' => (int) $s['totalInteractions'] ),
+				array( 'label' => __( 'Articles', 'intelligent-code-assistant' ), 'value' => count( $s['articles'] ) ),
+				array( 'label' => __( 'Questions', 'intelligent-code-assistant' ), 'value' => (int) $s['events']['ask_question'] ),
+				array( 'label' => __( 'Line explains', 'intelligent-code-assistant' ), 'value' => (int) $s['events']['explain_line'] ),
+				array( 'label' => __( 'Correct rate', 'intelligent-code-assistant' ), 'value' => (int) $s['knowledgeChecks']['correctRate'] . '%' ),
+			)
+		);
+		?>
+
+		<section class="ica-card ica-insights-section">
+			<?php intelligent_code_assistant_render_card_heading( __( 'Interactions over time', 'intelligent-code-assistant' ) ); ?>
+			<?php intelligent_code_assistant_render_trend_chart( $series ); ?>
+		</section>
+
 		<section class="ica-insights-section"><div class="ica-section-heading"><h2><?php esc_html_e( 'Articles using this snippet', 'intelligent-code-assistant' ); ?></h2><span class="ica-section-count"><?php echo esc_html( count( $s['articles'] ) ); ?></span></div>
-			<?php if ( $s['articles'] ) : ?><div class="ica-table-wrap"><table class="widefat striped ica-insights-table"><thead><tr><th><?php esc_html_e( 'Article', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Interactions', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Questions', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Line explains', 'intelligent-code-assistant' ); ?></th></tr></thead><tbody><?php foreach ( $s['articles'] as $a ) : ?><tr><td><strong><?php echo esc_html( $a['title'] ); ?></strong></td><td><?php echo esc_html( (int) $a['interactions'] ); ?></td><td><?php echo esc_html( (int) $a['events']['ask_question'] ); ?></td><td><?php echo esc_html( (int) $a['events']['explain_line'] ); ?></td></tr><?php endforeach; ?></tbody></table></div><?php else : ?><div class="ica-empty-state ica-empty-state--compact"><p><?php esc_html_e( 'No article interactions have been recorded for this snippet yet.', 'intelligent-code-assistant' ); ?></p></div><?php endif; ?>
+			<?php if ( $s['articles'] ) : ?><div class="ica-table-wrap"><table class="widefat striped ica-insights-table"><thead><tr><th><?php esc_html_e( 'Article', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Interactions', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Questions', 'intelligent-code-assistant' ); ?></th><th><?php esc_html_e( 'Line explains', 'intelligent-code-assistant' ); ?></th></tr></thead><tbody><?php foreach ( $s['articles'] as $a ) : ?><tr><td><strong><?php echo esc_html( $a['title'] ); ?></strong></td><td><?php echo esc_html( (int) $a['interactions'] ); ?></td><td><?php echo esc_html( (int) $a['events']['ask_question'] ); ?></td><td><?php echo esc_html( (int) $a['events']['explain_line'] ); ?></td></tr><?php endforeach; ?></tbody></table></div><?php else : ?><div class="ica-empty-state ica-empty-state--compact"><p><?php esc_html_e( 'No article interactions have been recorded for this snippet in this period.', 'intelligent-code-assistant' ); ?></p></div><?php endif; ?>
 		</section>
 		<div class="ica-insights-grid">
-			<section class="ica-insights-section"><h2><?php esc_html_e( 'Most explained lines', 'intelligent-code-assistant' ); ?></h2><?php if ( $s['explainedLines'] ) : ?><div class="ica-table-wrap"><table class="widefat striped ica-insights-table ica-insights-table--compact"><tbody><?php foreach ( array_slice( $s['explainedLines'], 0, 10 ) as $line ) : ?><tr><td><?php printf( esc_html__( 'Line %d', 'intelligent-code-assistant' ), (int) $line['lineNumber'] ); ?></td><td class="ica-count-cell"><strong><?php echo esc_html( (int) $line['count'] ); ?></strong></td></tr><?php endforeach; ?></tbody></table></div><?php else : ?><div class="ica-empty-state ica-empty-state--compact"><p><?php esc_html_e( 'No line explanations recorded.', 'intelligent-code-assistant' ); ?></p></div><?php endif; ?></section>
-			<section class="ica-insights-section"><h2><?php esc_html_e( 'Common questions', 'intelligent-code-assistant' ); ?></h2><?php if ( $s['questions'] ) : ?><div class="ica-table-wrap"><table class="widefat striped ica-insights-table ica-insights-table--compact"><tbody><?php foreach ( array_slice( $s['questions'], 0, 10 ) as $q ) : ?><tr><td><?php echo esc_html( $q['question'] ); ?></td><td class="ica-count-cell"><strong><?php echo esc_html( (int) $q['count'] ); ?></strong></td></tr><?php endforeach; ?></tbody></table></div><?php else : ?><div class="ica-empty-state ica-empty-state--compact"><p><?php esc_html_e( 'No questions recorded.', 'intelligent-code-assistant' ); ?></p></div><?php endif; ?></section>
+			<section class="ica-card ica-insights-section"><?php intelligent_code_assistant_render_card_heading( __( 'Most explained lines', 'intelligent-code-assistant' ) ); ?><?php if ( $s['explainedLines'] ) : ?><table class="widefat striped ica-insights-table ica-insights-table--compact"><tbody><?php foreach ( array_slice( $s['explainedLines'], 0, 10 ) as $line ) : ?><tr><td><?php printf( esc_html__( 'Line %d', 'intelligent-code-assistant' ), (int) $line['lineNumber'] ); ?></td><td class="ica-count-cell"><strong><?php echo esc_html( (int) $line['count'] ); ?></strong></td></tr><?php endforeach; ?></tbody></table><?php else : ?><div class="ica-empty-state ica-empty-state--compact"><p><?php esc_html_e( 'No line explanations recorded.', 'intelligent-code-assistant' ); ?></p></div><?php endif; ?></section>
+			<section class="ica-card ica-insights-section"><?php intelligent_code_assistant_render_card_heading( __( 'Common questions', 'intelligent-code-assistant' ) ); ?><?php intelligent_code_assistant_render_question_list( $questions ); ?></section>
 		</div>
 	</div>
 	<?php

@@ -1,0 +1,158 @@
+/*
+ * Intelligent Code dashboard components.
+ * Shared by Overview, Reader Insights and Code Snippet Insights. Loaded last,
+ * so these rules sit on top of the older workspace styles.
+ */
+.ica-insights-workspace {
+	--ica-dash-accent: #2563eb;
+	--ica-dash-accent-soft: #dbeafe;
+	--ica-dash-line: #e2e8f0;
+	--ica-dash-ink: #0f172a;
+	--ica-dash-muted: #64748b;
+}
+
+/* One centred column so every block lines up with the page header and stat cards. */
+.ica-insights-workspace .ica-stat-grid,
+.ica-insights-workspace .ica-insights-grid,
+.ica-insights-workspace .ica-card,
+.ica-insights-workspace .ica-dash-toolbar,
+.ica-insights-workspace .ica-insights-section,
+.ica-intelligent-code-overview .ica-overview-hero.ica-overview-hero--compact {
+	box-sizing: border-box;
+	width: min(calc(100% - 56px), 1200px);
+	max-width: 1200px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.ica-insights-workspace .ica-insights-grid { gap: 20px; margin-bottom: 20px; }
+
+.ica-insights-workspace .ica-insights-section { margin-bottom: 20px; }
+
+.ica-insights-workspace .ica-insights-grid > .ica-card,
+.ica-insights-workspace .ica-insights-grid > .ica-insights-section { width: auto; margin: 0; }
+
+.ica-insights-workspace .ica-card {
+	box-sizing: border-box;
+	padding: 20px 22px;
+	background: #fff;
+	border: 1px solid var(--ica-dash-line);
+	border-radius: 12px;
+	box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+}
+
+.ica-insights-workspace .ica-card .ica-section-heading { justify-content: space-between; margin-bottom: 14px; }
+
+.ica-insights-workspace .ica-card .ica-section-heading h2 { margin: 0; font-size: 15px; font-weight: 650; color: var(--ica-dash-ink); }
+
+.ica-insights-workspace .ica-section-heading .ica-section-count { margin-left: 0; }
+
+.ica-insights-workspace .ica-muted-text { color: var(--ica-dash-muted); font-size: 12px; }
+
+/* Stat cards */
+.ica-insights-workspace .ica-stat-grid.ica-dash-stats { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-top: 6px; margin-bottom: 20px; padding: 0; }
+
+.ica-insights-workspace .ica-dash-stats .ica-stat-card small { display: block; margin-top: 6px; color: var(--ica-dash-accent); font-size: 12px; font-weight: 600; }
+
+/* Date range + toolbar */
+.ica-dash-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 8px; }
+
+.ica-dash-toolbar__label { color: var(--ica-dash-muted); font-size: 13px; font-weight: 600; }
+
+.ica-dash-range { display: inline-flex; padding: 3px; gap: 2px; background: #f1f5f9; border: 1px solid var(--ica-dash-line); border-radius: 10px; }
+
+.ica-dash-range a { padding: 6px 14px; border-radius: 7px; color: #475569; font-size: 13px; font-weight: 600; text-decoration: none; line-height: 1.4; }
+
+.ica-dash-range a:hover { color: var(--ica-dash-ink); background: rgba(255, 255, 255, .6); }
+
+.ica-dash-range a:focus-visible { outline: 2px solid var(--ica-dash-accent); outline-offset: 1px; }
+
+.ica-dash-range a.is-active { background: #fff; color: var(--ica-dash-accent); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+
+/* Overview hero, compact variant */
+.ica-intelligent-code-overview .ica-overview-hero.ica-overview-hero--compact { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 0; margin-bottom: 8px; padding: 26px 30px; }
+
+.ica-intelligent-code-overview .ica-overview-hero--compact .ica-overview-hero__brand { flex: 1 1 420px; min-width: 0; }
+
+.ica-intelligent-code-overview .ica-overview-hero--compact .ica-overview-hero__actions { flex: 0 0 auto; }
+
+.ica-intelligent-code-overview .ica-overview-hero--compact h1 { margin: 0 0 8px; color: #0b1730; font-size: 28px; font-weight: 650; line-height: 1.2; letter-spacing: -.015em; }
+
+.ica-intelligent-code-overview .ica-overview-hero--compact p { font-size: 15px; line-height: 1.55; }
+
+/* Trend chart */
+.ica-dash-chart { display: block; width: 100%; height: auto; }
+
+.ica-dash-chart__grid { stroke: var(--ica-dash-line); stroke-width: 1; }
+
+.ica-dash-chart__tick, .ica-dash-chart__label { fill: var(--ica-dash-muted); font-size: 11px; font-family: inherit; }
+
+.ica-dash-chart__bar { fill: var(--ica-dash-accent); }
+
+.ica-dash-chart__bar:hover { fill: #1d4ed8; }
+
+.ica-dash-chart__bar.is-empty { fill: transparent; }
+
+/* Ranked lists (questions) */
+.ica-dash-ranked { margin: 0; padding: 0; list-style: none; }
+
+.ica-dash-ranked li { display: grid; grid-template-columns: minmax(0, 1fr) 70px 34px; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+
+.ica-dash-ranked li:last-child { border-bottom: 0; }
+
+.ica-dash-ranked__text { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; color: var(--ica-dash-ink); overflow-wrap: anywhere; }
+
+.ica-dash-ranked__count { text-align: right; color: var(--ica-dash-ink); }
+
+.ica-dash-ranked__meter { height: 6px; background: #eef2f7; border-radius: 99px; overflow: hidden; }
+
+.ica-dash-ranked__meter span { display: block; height: 100%; background: var(--ica-dash-accent); border-radius: 99px; }
+
+/* Breakdown bars */
+.ica-dash-bars { margin: 0; padding: 0; list-style: none; }
+
+.ica-dash-bars li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; align-items: center; gap: 12px; padding: 8px 0; color: #334155; }
+
+.ica-dash-bars li strong { text-align: right; color: var(--ica-dash-ink); }
+
+/* Simple lists */
+.ica-dash-list { margin: 0; padding: 0; list-style: none; }
+
+.ica-dash-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+
+.ica-dash-list li:last-child { border-bottom: 0; }
+
+.ica-dash-list a { min-width: 0; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+
+.ica-dash-list strong { color: var(--ica-dash-ink); }
+
+/* Badges */
+.ica-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; background: var(--ica-dash-accent-soft); color: #1d4ed8; font-size: 11px; font-weight: 650; line-height: 1.5; white-space: nowrap; }
+
+.ica-badge--warn { background: #fef3c7; color: #92400e; }
+
+/* Explore links */
+.ica-dash-links { display: grid; gap: 10px; }
+
+.ica-dash-link { display: block; padding: 14px 16px; border: 1px solid var(--ica-dash-line); border-radius: 10px; text-decoration: none; color: var(--ica-dash-ink); transition: border-color .15s, background .15s; }
+
+.ica-dash-link:hover, .ica-dash-link:focus-visible { border-color: var(--ica-dash-accent); background: #f8fbff; }
+
+.ica-dash-link strong { display: block; margin-bottom: 3px; }
+
+.ica-dash-link span { color: var(--ica-dash-muted); font-size: 13px; }
+
+.ica-ai-placeholder h2 { margin-top: 0; }
+
+.ica-insights-workspace .ica-empty-state--compact { padding: 18px 12px; text-align: center; color: var(--ica-dash-muted); }
+
+.ica-insights-workspace .ica-empty-state--compact p { margin: 0; }
+
+@media (max-width: 782px) {
+
+	.ica-dash-bars li { grid-template-columns: 110px minmax(0, 1fr) 36px; }
+
+	.ica-dash-ranked li { grid-template-columns: minmax(0, 1fr) 44px 30px; }
+}
+
+.ica-insights-workspace .ica-card table.widefat { border: 0; box-shadow: none; }

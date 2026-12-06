@@ -1,12 +1,12 @@
 <?php
 /** Deterministic analytics aggregation for editorial insights. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-function intelligent_code_assistant_get_analytics_summary( $post_id ) {
+function intelligent_code_assistant_get_analytics_summary( $post_id, $range = null ) {
 	global $wpdb; $post_id=absint($post_id); $table_name=$wpdb->prefix.'ica_analytics';
 	$event_types=array('copy_code','explain_code','explain_line','ask_question','knowledge_check','mark_complete'); $events=array_fill_keys($event_types,0);
 	$summary=array('postId'=>$post_id,'totalInteractions'=>0,'events'=>$events,'blocks'=>array(),'explainedLines'=>array(),'knowledgeChecks'=>array('attempts'=>0,'correct'=>0,'incorrect'=>0,'correctRate'=>0),'questions'=>array(),'completionActions'=>array('markedComplete'=>0,'markedIncomplete'=>0));
 	if(!$post_id)return $summary;
-	$rows=$wpdb->get_results($wpdb->prepare("SELECT block_id, event_type, filename, language, metadata FROM {$table_name} WHERE post_id = %d ORDER BY id ASC",$post_id),ARRAY_A); if(empty($rows))return $summary;
+	$rows=$wpdb->get_results($wpdb->prepare("SELECT block_id, event_type, filename, language, metadata FROM {$table_name} WHERE post_id = %d",$post_id).( is_array( $range ) ? intelligent_code_assistant_range_sql( $range, 'created_at' ) : '' ).' ORDER BY id ASC',ARRAY_A); if(empty($rows))return $summary;
 	$blocks=array();$explained_lines=array();$questions=array();
 	foreach($rows as $row){$event_type=isset($row['event_type'])?sanitize_key($row['event_type']):'';if(!isset($events[$event_type]))continue;$summary['totalInteractions']++;$summary['events'][$event_type]++;$block_id=isset($row['block_id'])?sanitize_text_field($row['block_id']):'';
 		if(''!==$block_id){$rf=isset($row['filename'])?sanitize_file_name($row['filename']):'';$rl=isset($row['language'])?sanitize_text_field($row['language']):'';if(!isset($blocks[$block_id]))$blocks[$block_id]=array('blockId'=>$block_id,'filename'=>$rf,'language'=>$rl,'interactions'=>0,'events'=>$events);else{if(''===$blocks[$block_id]['filename']&&$rf)$blocks[$block_id]['filename']=$rf;if(''===$blocks[$block_id]['language']&&$rl)$blocks[$block_id]['language']=$rl;}$blocks[$block_id]['interactions']++;$blocks[$block_id]['events'][$event_type]++;}

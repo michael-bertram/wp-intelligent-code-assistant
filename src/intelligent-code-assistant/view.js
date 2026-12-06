@@ -150,13 +150,14 @@ function* loadSuggestedQuestions(context) {
  *
  * @param {Object} context Block context from the Interactivity API.
  * @param {string} question Trimmed, non-empty question.
+ * @param {string} source 'typed' or 'suggested', so insights can show which questions came from suggestions.
  */
-function* askCodeQuestion(context, question) {
+function* askCodeQuestion(context, question, source = 'typed') {
   if (context.isSubmittingQuestion) {
     return;
   }
 
-  recordAnalyticsEvent(ANALYTICS_EVENTS.ASK_QUESTION, context, { question });
+  recordAnalyticsEvent(ANALYTICS_EVENTS.ASK_QUESTION, context, { question, source });
 
   context.isSubmittingQuestion = true;
   context.codeQuestionError = '';
@@ -533,7 +534,7 @@ const { state } = store('wpe', {
 
       context.codeQuestion = question;
 
-      yield* askCodeQuestion(context, question);
+      yield* askCodeQuestion(context, question, 'suggested');
     },
 
     generateUnderstandingCheck() {

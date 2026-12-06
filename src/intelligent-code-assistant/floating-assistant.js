@@ -1,6 +1,8 @@
 const BLOCK_SELECTOR = '[data-ai-assistant-enabled="true"]';
 const LAUNCHER_CLASS = 'wpe-floating-ai-assistant';
 const ACTIVE_ATTRIBUTE = 'data-ai-assistant-active';
+const SPOTLIGHT_CLASS = 'wpe-ai-spotlight';
+const PAGE_DIM_CLASS = 'wpe-ai-page-dimmed';
 
 const visibleBlocks = new Map();
 let activeBlock = null;
@@ -9,6 +11,7 @@ let rafId = null;
 let hasPlayedLauncherAttention = false;
 let launcherReminderTimer = null;
 let expandedFocusBlock = null;
+let spotlight = null;
 const LAUNCHER_REMINDER_INTERVAL = 9000;
 
 function isBlockExpanded(block) {
@@ -20,7 +23,61 @@ function getBlockLabel(block) {
 	return title?.textContent?.trim() || 'this code snippet';
 }
 
+function createSpotlight() {
+	if (spotlight) {
+		return spotlight;
+	}
+
+	spotlight = document.createElement('div');
+	spotlight.className = SPOTLIGHT_CLASS;
+	spotlight.hidden = true;
+	spotlight.setAttribute('aria-hidden', 'true');
+	document.body.appendChild(spotlight);
+
+	return spotlight;
+}
+
+/**
+ * Fade the page around the focused code block while its assistant is open.
+ *
+ * The overlay is a fixed box that follows the block. Its huge outer shadow
+ * dims everything outside the block, so it works regardless of how the theme
+ * stacks or clips the page, and the block itself stays at full brightness.
+ * Authors can turn it off per block.
+ */
+function updateSpotlight() {
+	if (!spotlight) {
+		return;
+	}
+
+	const drawer = activeBlock?.querySelector('.ai-assistant-drawer');
+	const isOpen = Boolean(drawer && !drawer.hidden);
+	const wantsDim = activeBlock?.dataset?.aiAssistantDim !== 'false';
+
+	if (!isOpen || !wantsDim) {
+		spotlight.hidden = true;
+		document.documentElement.classList.remove(PAGE_DIM_CLASS);
+		return;
+	}
+
+	const rect = activeBlock.getBoundingClientRect();
+	const pad = 8;
+
+	spotlight.style.top = `${rect.top - pad}px`;
+	spotlight.style.left = `${rect.left - pad}px`;
+	spotlight.style.width = `${rect.width + pad * 2}px`;
+	spotlight.style.height = `${rect.height + pad * 2}px`;
+	spotlight.style.setProperty(
+		'--ica-accent',
+		window.getComputedStyle(activeBlock).getPropertyValue('--ica-accent').trim() || ''
+	);
+	spotlight.hidden = false;
+	document.documentElement.classList.add(PAGE_DIM_CLASS);
+}
+
 function syncLauncherState() {
+	updateSpotlight();
+
 	if (!launcher) {
 		return;
 	}
@@ -156,8 +213,15 @@ function scheduleActiveBlockUpdate() {
 	rafId = window.requestAnimationFrame(() => {
 		rafId = null;
 		chooseActiveBlock();
+		updateSpotlight();
 	});
 }
+
+document.addEventListener('keydown', (event) => {
+	if (event.key === 'Escape' && activeBlock) {
+		closeAssistantFor(activeBlock);
+	}
+});
 
 function scheduleLauncherReminder() {
 	window.clearTimeout(launcherReminderTimer);
@@ -285,6 +349,7 @@ function observeBlocks() {
 	}
 
 	createLauncher();
+	createSpotlight();
 
 	// Expanding a block is an explicit focus action and immediately makes that
 	// block the current context. Normal viewport selection resumes on scroll.

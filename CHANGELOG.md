@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Restyled the Code Assistant modal: accent-coloured header, blue-tinted panel, larger default size (about 520px) and a roomier expanded size (about 880px).
+- The rest of the page now fades while the assistant is open, leaving the focused code block bright. Press Escape to close the assistant.
+- Redesigned the suggested questions in "Ask about this code" as accent chips, distinct from the knowledge check answers.
+- New block settings under "Assistant Appearance & Questions": accent colour, dim the page on/off, AI suggested questions on/off, and your own starter questions (up to three, shown instead of AI suggestions).
+- New reader controls in the assistant header: light, dark or match-the-code-block theme, text size, and a Copy answer button on Ask answers. Choices are remembered in the browser.
+
 ## 1.3.2
 
 - Fixed automatic plugin updates. The v1.2.9, v1.3.0 and v1.3.1 release ZIPs shipped with an older plugin header than their tag, so WordPress kept offering the same update after installing it. Plugin header, `package.json`, `package-lock.json` and the readme stable tag are now all 1.3.2.

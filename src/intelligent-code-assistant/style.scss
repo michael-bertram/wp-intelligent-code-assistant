@@ -692,14 +692,6 @@ a:focus { outline: none; }
 .ai-assistant-view .understanding-check-error { margin-top: 12px; }
 .ai-assistant-button { display: inline-flex; align-items: center; gap: 6px; span[aria-hidden="true"] { display: inline-flex; line-height: 1; } }
 .ai-assistant-button.active { background: #1e293b; }
-.dark-theme {
-    .ai-assistant-drawer { background: #141414 !important; border-top-color: #2e2e2e; border-bottom-color: #2e2e2e; color: #d4d4d8; }
-    .ai-assistant-intro { color: #d4d4d8; }
-    .ai-assistant-menu-actions button { background: #202020; border-color: #3f3f46; color: #e4e4e7; &:hover { background: #27272a; border-color: #60a5fa; color: #bfdbfe; } &:focus-visible { outline-color: #60a5fa; } }
-    .ai-assistant-view > h3 { color: #f4f4f5; }
-    .ai-assistant-back { color: #a1a1aa; &:hover { color: #60a5fa; background: transparent; } &:focus-visible { outline-color: #60a5fa; } }
-}
-
 /* ==========================================================================
    FLOATING AI ASSISTANT
    ========================================================================== */
@@ -786,8 +778,8 @@ a:focus { outline: none; }
 	left: auto !important;
 	top: auto !important;
 	z-index: 99999;
-	width: min(420px, calc(100vw - 32px));
-	max-height: min(70vh, 680px);
+	width: min(520px, calc(100vw - 32px));
+	max-height: min(78vh, 760px);
 	margin: 0 !important;
 	overflow-y: auto;
 	border-radius: 12px;
@@ -797,8 +789,8 @@ a:focus { outline: none; }
 
 /* Expanded: noticeably roomier, but still a panel rather than full screen. */
 [data-ai-assistant-enabled="true"][data-ai-assistant-active="true"] .ai-assistant-drawer.is-expanded {
-	width: min(720px, calc(100vw - 48px));
-	max-height: min(85vh, 860px);
+	width: min(880px, calc(100vw - 48px));
+	max-height: min(90vh, 940px);
 }
 
 /* The expand toggle only does something for the floating panel. */
@@ -852,98 +844,6 @@ a:focus { outline: none; }
 	}
 }
 
-/* Suggested questions in the Ask view. */
-.ask-code-suggestions[hidden],
-.ask-code-suggestions-loading[hidden] {
-	display: none !important;
-}
-
-.ask-code-suggestions {
-	margin: 0 0 14px;
-}
-
-.ask-code-suggestions-label {
-	margin: 0 0 6px;
-	color: #64748b;
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.04em;
-	line-height: 1.4;
-	text-transform: uppercase;
-}
-
-.ask-code-suggestions-loading {
-	margin: 0 0 14px;
-	color: #64748b;
-	font-size: 0.8125rem;
-	line-height: 1.4;
-}
-
-.ask-code-suggestion-list {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-}
-
-.ask-code-suggestion {
-	appearance: none;
-	box-sizing: border-box;
-	width: 100%;
-	padding: 8px 12px;
-	border: 1px solid #cbd5e1;
-	border-radius: 6px;
-	background: #fff;
-	box-shadow: none;
-	color: #334155;
-	cursor: pointer;
-	font-family: inherit;
-	font-size: 0.8125rem;
-	font-weight: 600;
-	line-height: 1.4;
-	text-align: left;
-	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-
-	&:hover:not(:disabled) {
-		background: #eff6ff;
-		border-color: #2563eb;
-		color: #1d4ed8;
-	}
-
-	&:focus-visible {
-		outline: 2px solid #2563eb;
-		outline-offset: 2px;
-	}
-
-	&:disabled {
-		cursor: wait;
-		opacity: 0.6;
-	}
-}
-
-.dark-theme {
-	.ask-code-suggestions-label,
-	.ask-code-suggestions-loading {
-		color: #a1a1aa;
-	}
-
-	.ask-code-suggestion {
-		background: #202020;
-		border-color: #3f3f46;
-		color: #e4e4e7;
-
-		&:hover:not(:disabled) {
-			background: #27272a;
-			border-color: #60a5fa;
-			color: #bfdbfe;
-		}
-
-		&:focus-visible {
-			outline-color: #60a5fa;
-		}
-	}
-}
-
-
 @media (prefers-reduced-motion: reduce) {
 	.wpe-floating-ai-assistant > span[aria-hidden="true"],
 	[data-ai-assistant-enabled="true"].is-ai-assistant-visible-highlight,
@@ -951,4 +851,387 @@ a:focus { outline: none; }
 		animation: none !important;
 		transition-duration: 0.001ms !important;
 	}
+}
+
+/* ==========================================================================
+   ASSISTANT MODAL: ACCENT THEME, READER CONTROLS, SUGGESTION CARDS
+   Colours come from custom properties on the drawer, so the author's accent
+   colour, the code block's dark theme and the reader's own theme choice all
+   work by changing a handful of values.
+   ========================================================================== */
+@mixin ica-assistant-light {
+	--ica-bg: color-mix(in srgb, var(--ica-a) 5%, #ffffff);
+	--ica-surface: #ffffff;
+	--ica-border: color-mix(in srgb, var(--ica-a) 24%, #dbe4f0);
+	--ica-text: #0f172a;
+	--ica-body: #334155;
+	--ica-muted: #64748b;
+	--ica-tint: color-mix(in srgb, var(--ica-a) 9%, #ffffff);
+	--ica-tint-strong: color-mix(in srgb, var(--ica-a) 16%, #ffffff);
+	--ica-link: color-mix(in srgb, var(--ica-a) 88%, #000000);
+	--ica-shadow: 0 24px 64px rgba(15, 23, 42, 0.32), 0 0 0 1px color-mix(in srgb, var(--ica-a) 30%, transparent);
+	--ica-head-from: var(--ica-a);
+	--ica-head-to: color-mix(in srgb, var(--ica-a) 68%, #0b1220);
+	--ica-error-bg: #fef2f2;
+	--ica-error-border: #fecaca;
+	--ica-error-text: #b91c1c;
+	color-scheme: light;
+}
+
+@mixin ica-assistant-dark {
+	--ica-bg: color-mix(in srgb, var(--ica-a) 14%, #0b1220);
+	--ica-surface: color-mix(in srgb, var(--ica-a) 9%, #111a2e);
+	--ica-border: color-mix(in srgb, var(--ica-a) 35%, #1e293b);
+	--ica-text: #f1f5f9;
+	--ica-body: #cbd5e1;
+	--ica-muted: #94a3b8;
+	--ica-tint: color-mix(in srgb, var(--ica-a) 18%, #0f172a);
+	--ica-tint-strong: color-mix(in srgb, var(--ica-a) 28%, #0f172a);
+	--ica-link: color-mix(in srgb, var(--ica-a) 55%, #ffffff);
+	--ica-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px color-mix(in srgb, var(--ica-a) 45%, transparent);
+	--ica-head-from: color-mix(in srgb, var(--ica-a) 80%, #000000);
+	--ica-head-to: color-mix(in srgb, var(--ica-a) 45%, #050a14);
+	--ica-error-bg: rgba(127, 29, 29, 0.25);
+	--ica-error-border: #7f1d1d;
+	--ica-error-text: #fecaca;
+	color-scheme: dark;
+}
+
+.ai-assistant-drawer {
+	--ica-a: var(--ica-accent, #2563eb);
+	--ica-scale: 1;
+	@include ica-assistant-light;
+}
+
+/* Follow the code block's theme unless the reader picks one. */
+.dark-theme .ai-assistant-drawer:not([data-reader-theme="light"]),
+.ai-assistant-drawer[data-reader-theme="dark"] {
+	@include ica-assistant-dark;
+}
+
+.dark-theme .ai-assistant-drawer[data-reader-theme="light"] {
+	@include ica-assistant-light;
+}
+
+.ai-assistant-drawer[data-reader-size="sm"] { --ica-scale: 0.9; }
+.ai-assistant-drawer[data-reader-size="lg"] { --ica-scale: 1.18; }
+
+[data-ai-assistant-enabled] .ai-assistant-drawer {
+	background: var(--ica-bg) !important;
+	border: 1px solid var(--ica-border);
+	color: var(--ica-body);
+}
+
+[data-ai-assistant-enabled="true"][data-ai-assistant-active="true"] .ai-assistant-drawer {
+	box-shadow: var(--ica-shadow);
+	border-radius: 16px;
+	animation: wpe-assistant-modal-in 0.22s ease-out;
+}
+
+@keyframes wpe-assistant-modal-in {
+	from { opacity: 0; transform: translateY(10px) scale(0.98); }
+	to { opacity: 1; transform: none; }
+}
+
+/* Header: a solid accent band, full width, that stays put while content scrolls. */
+[data-ai-assistant-enabled] .ai-assistant-inner { padding: 0; }
+
+[data-ai-assistant-enabled] .ai-assistant-header {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	margin: 0;
+	padding: 14px 18px;
+	background: linear-gradient(135deg, var(--ica-head-from), var(--ica-head-to));
+	color: #ffffff;
+}
+
+[data-ai-assistant-enabled] .ai-assistant-header .explanation-title {
+	color: #ffffff;
+	font-size: 0.8125rem !important;
+	letter-spacing: 0.08em;
+}
+
+[data-ai-assistant-enabled] .ai-assistant-header .explanation-close-btn {
+	width: 30px;
+	height: 30px;
+	color: rgba(255, 255, 255, 0.85);
+	font-size: 22px;
+
+	&:hover { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+	&:focus-visible { outline: 2px solid #ffffff; outline-offset: 1px; }
+}
+
+.ai-assistant-pref-btn {
+	display: inline-flex !important;
+}
+
+.ai-assistant-size-btn span {
+	display: inline-flex;
+	align-items: baseline;
+	line-height: 1;
+
+	small { font-size: 10px; font-weight: 700; }
+	strong { font-size: 15px; font-weight: 700; }
+}
+
+[data-ai-assistant-enabled] .ai-assistant-view {
+	padding: 16px 20px 20px;
+	background: var(--ica-bg);
+}
+
+[data-ai-assistant-enabled] .ai-assistant-view > h3 { color: var(--ica-text); font-size: calc(1.0625rem * var(--ica-scale)) !important; }
+[data-ai-assistant-enabled] .ai-assistant-view > p { color: var(--ica-body); font-size: calc(0.9375rem * var(--ica-scale)); }
+[data-ai-assistant-enabled] .ai-assistant-back { color: var(--ica-muted); }
+[data-ai-assistant-enabled] .explanation-close-btn:not(.ai-assistant-header .explanation-close-btn) { color: var(--ica-muted); &:hover { background: var(--ica-tint); color: var(--ica-link); } }
+
+/* Main menu buttons pick up the accent. */
+[data-ai-assistant-enabled] .ai-assistant-view .code-footer-actions { flex-direction: column; align-items: stretch; gap: 8px; }
+
+[data-ai-assistant-enabled] .ai-assistant-view .code-footer-actions button {
+	width: 100%;
+	justify-content: flex-start;
+	padding: 11px 14px;
+	border: 1px solid var(--ica-border);
+	border-radius: 10px;
+	background: var(--ica-surface);
+	color: var(--ica-text);
+	font-size: calc(0.875rem * var(--ica-scale));
+	font-weight: 600;
+	text-align: left;
+	transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+	&:hover { background: var(--ica-tint); border-color: var(--ica-a); transform: translateX(2px); }
+	&:focus-visible { outline: 2px solid var(--ica-a); outline-offset: 2px; }
+}
+
+/* Content cards and form fields use the same palette in every view. */
+[data-ai-assistant-enabled] .ai-assistant-drawer {
+	.ask-code-label,
+	.understanding-check-question { color: var(--ica-text); font-size: calc(0.9375rem * var(--ica-scale)) !important; }
+
+	.ask-code-input {
+		background: var(--ica-surface);
+		border-color: var(--ica-border);
+		color: var(--ica-text);
+		font-size: calc(0.9375rem * var(--ica-scale)) !important;
+		border-radius: 10px;
+
+		&:focus { outline: 2px solid var(--ica-a); border-color: var(--ica-a); }
+	}
+
+	.ask-code-submit {
+		background: var(--ica-a);
+		border-color: var(--ica-a);
+		color: #ffffff;
+		padding: 9px 18px;
+		border-radius: 10px;
+		font-size: calc(0.875rem * var(--ica-scale)) !important;
+
+		&:hover:not(:disabled) { background: var(--ica-link); border-color: var(--ica-link); }
+	}
+
+	.ask-code-response {
+		background: var(--ica-surface);
+		border-color: var(--ica-border);
+		border-left-color: var(--ica-a);
+		border-radius: 10px;
+
+		p { color: var(--ica-body); font-size: calc(0.9375rem * var(--ica-scale)) !important; }
+	}
+
+	.ask-code-response-title { color: var(--ica-link); margin-bottom: 0; }
+
+	.ask-code-error,
+	.explanation-error-card,
+	.line-explanation-error,
+	.understanding-check-error {
+		background: var(--ica-error-bg);
+		border-color: var(--ica-error-border);
+		color: var(--ica-error-text);
+	}
+
+	.bullet-text,
+	.explanation-bullet-item { color: var(--ica-body); font-size: calc(0.9375rem * var(--ica-scale)); line-height: 1.65; }
+
+	.line-explanation-content p,
+	.understanding-check-explanation { color: var(--ica-body); font-size: calc(0.9375rem * var(--ica-scale)) !important; }
+
+	.explanation-loading-container,
+	.spinner-status-bar,
+	.line-explanation-loading,
+	.understanding-check-loading { color: var(--ica-muted); }
+
+	.spinner-icon { border-color: var(--ica-border); border-top-color: var(--ica-a); }
+
+	.understanding-check-option {
+		background: var(--ica-surface);
+		border-color: var(--ica-border);
+		color: var(--ica-body);
+		font-size: calc(0.9375rem * var(--ica-scale)) !important;
+
+		&:hover:not(:disabled) { background: var(--ica-tint); border-color: var(--ica-a); }
+		&:focus-visible { outline-color: var(--ica-a); }
+		&.is-correct { background: rgba(34, 197, 94, 0.16); border-color: #22c55e; color: inherit; }
+		&.is-incorrect { background: rgba(239, 68, 68, 0.14); border-color: #ef4444; color: inherit; }
+	}
+}
+
+.ask-code-response-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 6px;
+}
+
+.ask-code-copy-answer {
+	appearance: none;
+	padding: 3px 10px;
+	border: 1px solid var(--ica-border);
+	border-radius: 999px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--ica-link);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.5;
+
+	&:hover { background: var(--ica-tint); border-color: var(--ica-a); }
+	&:focus-visible { outline: 2px solid var(--ica-a); outline-offset: 2px; }
+	span[hidden] { display: none !important; }
+}
+
+/* Suggested questions: accent-tinted chips that flow side by side. They look
+   deliberately unlike the full-width answer rows of the knowledge check. */
+.ask-code-suggestions[hidden],
+.ask-code-suggestions-loading[hidden] {
+	display: none !important;
+}
+
+.ask-code-suggestions {
+	margin: 0 0 18px;
+	padding: 14px;
+	border: 1px dashed color-mix(in srgb, var(--ica-a) 45%, transparent);
+	border-radius: 14px;
+	background: var(--ica-tint);
+}
+
+.ask-code-suggestions-label {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 10px;
+	color: var(--ica-link);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+.ask-code-suggestions-loading {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 16px;
+	color: var(--ica-muted);
+	font-size: 0.8125rem;
+	line-height: 1.4;
+
+	&::before {
+		content: "";
+		width: 14px;
+		height: 14px;
+		border: 2px solid var(--ica-border);
+		border-top-color: var(--ica-a);
+		border-radius: 50%;
+		animation: wpe-assistant-spin 0.8s linear infinite;
+	}
+}
+
+@keyframes wpe-assistant-spin { to { transform: rotate(360deg); } }
+
+.ask-code-suggestion-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.ask-code-suggestion {
+	appearance: none;
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: flex-start;
+	gap: 8px;
+	max-width: 100%;
+	padding: 8px 14px 8px 10px;
+	border: 1px solid color-mix(in srgb, var(--ica-a) 40%, transparent);
+	border-radius: 999px;
+	background: var(--ica-surface);
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+	color: var(--ica-link);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: calc(0.8125rem * var(--ica-scale));
+	font-weight: 600;
+	line-height: 1.4;
+	text-align: left;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+
+	&::before {
+		content: "?";
+		flex: 0 0 auto;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		background: var(--ica-a);
+		color: #ffffff;
+		font-size: 12px;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	&:hover:not(:disabled) {
+		background: var(--ica-a);
+		border-color: var(--ica-a);
+		color: #ffffff;
+		transform: translateY(-1px);
+		box-shadow: 0 4px 12px color-mix(in srgb, var(--ica-a) 35%, transparent);
+
+		&::before { background: #ffffff; color: var(--ica-a); }
+	}
+
+	&:focus-visible { outline: 2px solid var(--ica-a); outline-offset: 2px; }
+	&:disabled { cursor: wait; opacity: 0.6; }
+}
+
+/* Dim everything but the focused block while the assistant is open. */
+.wpe-ai-spotlight {
+	position: fixed;
+	z-index: 99990;
+	box-sizing: border-box;
+	border-radius: 14px;
+	box-shadow: 0 0 0 100vmax rgba(8, 15, 30, 0.58);
+	outline: 2px solid color-mix(in srgb, var(--ica-accent, #2563eb) 70%, transparent);
+	pointer-events: none;
+	animation: wpe-assistant-fade-in 0.25s ease-out;
+
+	&[hidden] { display: none !important; }
+}
+
+@keyframes wpe-assistant-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+	.wpe-ai-spotlight,
+	[data-ai-assistant-enabled="true"][data-ai-assistant-active="true"] .ai-assistant-drawer,
+	.ask-code-suggestions-loading::before { animation: none !important; }
+
+	.ask-code-suggestion,
+	[data-ai-assistant-enabled] .ai-assistant-view .code-footer-actions button { transition: none !important; transform: none !important; }
 }

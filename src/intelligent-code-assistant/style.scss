@@ -106,7 +106,7 @@
             }
         }
 
-        .code-explanation-drawer {
+        .code-explanation-drawer:not(.ai-assistant-drawer) {
             background: #141414 !important;
             border-top-color: #2e2e2e !important;
             color: #d4d4d8 !important;
@@ -925,12 +925,6 @@ a:focus { outline: none; }
 [data-ai-assistant-enabled="true"][data-ai-assistant-active="true"] .ai-assistant-drawer {
 	box-shadow: var(--ica-shadow);
 	border-radius: 16px;
-	animation: wpe-assistant-modal-in 0.22s ease-out;
-}
-
-@keyframes wpe-assistant-modal-in {
-	from { opacity: 0; transform: translateY(10px) scale(0.98); }
-	to { opacity: 1; transform: none; }
 }
 
 /* Header: a solid accent band, full width, that stays put while content scrolls. */
@@ -984,26 +978,6 @@ a:focus { outline: none; }
 [data-ai-assistant-enabled] .ai-assistant-view > p { color: var(--ica-body); font-size: calc(0.9375rem * var(--ica-scale)); }
 [data-ai-assistant-enabled] .ai-assistant-back { color: var(--ica-muted); }
 [data-ai-assistant-enabled] .explanation-close-btn:not(.ai-assistant-header .explanation-close-btn) { color: var(--ica-muted); &:hover { background: var(--ica-tint); color: var(--ica-link); } }
-
-/* Main menu buttons pick up the accent. */
-[data-ai-assistant-enabled] .ai-assistant-view .code-footer-actions { flex-direction: column; align-items: stretch; gap: 8px; }
-
-[data-ai-assistant-enabled] .ai-assistant-view .code-footer-actions button {
-	width: 100%;
-	justify-content: flex-start;
-	padding: 11px 14px;
-	border: 1px solid var(--ica-border);
-	border-radius: 10px;
-	background: var(--ica-surface);
-	color: var(--ica-text);
-	font-size: calc(0.875rem * var(--ica-scale));
-	font-weight: 600;
-	text-align: left;
-	transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
-
-	&:hover { background: var(--ica-tint); border-color: var(--ica-a); transform: translateX(2px); }
-	&:focus-visible { outline: 2px solid var(--ica-a); outline-offset: 2px; }
-}
 
 /* Content cards and form fields use the same palette in every view. */
 [data-ai-assistant-enabled] .ai-assistant-drawer {
@@ -1232,6 +1206,5 @@ a:focus { outline: none; }
 	[data-ai-assistant-enabled="true"][data-ai-assistant-active="true"] .ai-assistant-drawer,
 	.ask-code-suggestions-loading::before { animation: none !important; }
 
-	.ask-code-suggestion,
-	[data-ai-assistant-enabled] .ai-assistant-view .code-footer-actions button { transition: none !important; transform: none !important; }
+	.ask-code-suggestion { transition: none !important; transform: none !important; }
 }

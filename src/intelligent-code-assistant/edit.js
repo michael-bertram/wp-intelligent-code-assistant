@@ -431,7 +431,7 @@ export default function Edit({ attributes, setAttributes, clientId, isCodeExampl
     return (
         <>
             <InspectorControls>
-                <PanelBody title={__('✦ Code Assistant', 'intelligent-code-assistant')} initialOpen={true}>
+                <PanelBody title={__('✦ Assistant', 'intelligent-code-assistant')} initialOpen={true}>
                     {(() => {
                         // Linked article references intentionally do not contain the
                         // canonical code or its generated assistance. Do not mark them
@@ -445,9 +445,7 @@ export default function Edit({ attributes, setAttributes, clientId, isCodeExampl
                                         <span className="ica-block-ai-card__mark">✦</span>
                                         <div>
                                             <strong>{contextValidated ? __('Not ready for readers', 'intelligent-code-assistant') : __('Context validation required', 'intelligent-code-assistant')}</strong>
-                                            <p>{contextValidated
-                                                ? __('The reusable Code Snippet content is not available in this block yet, so readiness cannot be confirmed. Check the article Code Assistant summary.', 'intelligent-code-assistant')
-                                                : __('The saved explanations have not been verified for this article. Use the article Code Assistant to verify them.', 'intelligent-code-assistant')}</p>
+                                            <p>{__('Check the article Code Assistant for details.', 'intelligent-code-assistant')}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -488,30 +486,53 @@ export default function Edit({ attributes, setAttributes, clientId, isCodeExampl
                                     <span className="ica-block-ai-card__mark">✦</span>
                                     <div>
                                         <strong>{ready ? __('Verified for this article', 'intelligent-code-assistant') : (!contextValidated ? __('Context validation required', 'intelligent-code-assistant') : (codeChanged ? __('Explanations need updating', 'intelligent-code-assistant') : (hasAny ? __('Explanations incomplete', 'intelligent-code-assistant') : __('Not configured', 'intelligent-code-assistant'))))}</strong>
-                                        <p>{!contextValidated
-                                            ? __('The explanations must be verified for this article before they are ready for readers.', 'intelligent-code-assistant')
-                                            : __('Manage generated explanations from the article Code Assistant.', 'intelligent-code-assistant')}</p>
+                                        <p>{__('Manage explanations from the Code Assistant in the editor toolbar.', 'intelligent-code-assistant')} {storedLines}/{expectedLines} {__('line explanations', 'intelligent-code-assistant')}.</p>
                                     </div>
                                 </div>
-                                <div className="ica-block-ai-card__checks">
-                                    <span>{explanationReady ? '✓' : '—'} {__('Explain Code', 'intelligent-code-assistant')}</span>
-                                    <span>{linesReady ? '✓' : (storedLines ? '⚠' : '—')} {__('Explain This Line', 'intelligent-code-assistant')} · {storedLines}/{expectedLines}</span>
-                                    <span>{knowledgeReady ? '✓' : '—'} {__('Knowledge Check', 'intelligent-code-assistant')}</span>
-                                    <span className={codeMatches ? 'is-ready' : 'needs-attention'}>
-                                        {codeMatches ? '✓' : '⚠'} {codeMatches
-                                            ? __('Code matches saved explanations', 'intelligent-code-assistant')
-                                            : __('Explanations need updating', 'intelligent-code-assistant')}
-                                    </span>
-                                </div>
-                                <p className="ica-block-ai-card__hint">
-                                    {__('Use the Code Assistant icon in the editor toolbar or the Post sidebar to configure this snippet.', 'intelligent-code-assistant')}
-                                </p>
                             </div>
                         );
                     })()}
+                    {!enableAIAssistant && (
+                        <p className="ica-inspector-help">{__('Readers see the assistant once explanations have been generated for this snippet.', 'intelligent-code-assistant')}</p>
+                    )}
+                    <ToggleControl
+                        label={__('Suggest questions with AI', 'intelligent-code-assistant')}
+                        help={__('Shows up to three AI-written starter questions in Ask about this code. Turn off to avoid AI usage for suggestions.', 'intelligent-code-assistant')}
+                        checked={assistantSuggestions !== false}
+                        onChange={(value) => setAttributes({ assistantSuggestions: value })}
+                    />
+                    <TextareaControl
+                        label={__('Your own starter questions', 'intelligent-code-assistant')}
+                        help={__('One per line, up to three. When set, these are shown instead of AI suggestions.', 'intelligent-code-assistant')}
+                        value={assistantStarterQuestions || ''}
+                        rows={4}
+                        onChange={(value) => setAttributes({ assistantStarterQuestions: value })}
+                    />
                 </PanelBody>
-                <PanelBody title={__('Assistant Appearance & Questions', 'intelligent-code-assistant')} initialOpen={false}>
-                    <p className="ica-inspector-label">{__('Accent colour', 'intelligent-code-assistant')}</p>
+                <PanelBody title={__('Code', 'intelligent-code-assistant')} initialOpen={false}>
+                    <Button
+                        variant="secondary"
+                        onClick={handleAutoFill}
+                        disabled={isAnalyzing || !cleanRawText?.trim()}
+                        isBusy={isAnalyzing}
+                        style={{ marginBottom: '12px' }}
+                    >
+                        {isAnalyzing ? __('Detecting metadata…', 'intelligent-code-assistant') : __('Auto-fill Metadata', 'intelligent-code-assistant')}
+                    </Button>
+                    {aiError && <p role="alert" style={{ color: '#cc1818' }}>{aiError}</p>}
+
+                    <TextControl label={__('Filename / Label', 'intelligent-code-assistant')} value={filename || ''} onChange={(value) => setAttributes({ filename: value })} />
+                    <TextControl label={__('Highlight Lines (e.g., 3, 5-8)', 'intelligent-code-assistant')} value={highlightLines || ''} onChange={(value) => setAttributes({ highlightLines: value })} />
+                    <ToggleControl label={__('Show Language Badge', 'intelligent-code-assistant')} checked={showLanguageBadge} onChange={(value) => setAttributes({ showLanguageBadge: value })} />
+                    {showLanguageBadge && <SelectControl label={__('Code Language', 'intelligent-code-assistant')} value={codeLanguage || ''} options={[{ label: __('Auto / Not set', 'intelligent-code-assistant'), value: '' }, { label: 'PHP', value: 'PHP' }, { label: 'JavaScript', value: 'JS' }, { label: 'CSS', value: 'CSS' }, { label: 'HTML', value: 'HTML' }, { label: 'JSON', value: 'JSON' }, { label: 'SQL', value: 'SQL' }, { label: 'Bash', value: 'Bash' }]} onChange={(value) => setAttributes({ codeLanguage: value })} />}
+                    <ToggleControl label={__('Show Line Numbers', 'intelligent-code-assistant')} checked={showLineNumbers} onChange={(value) => setAttributes({ showLineNumbers: value, ...(value && isCompact ? { isCompact: false } : {}) })} />
+                </PanelBody>
+                <PanelBody title={__('Appearance', 'intelligent-code-assistant')} initialOpen={false}>
+                    <ToggleControl label={__('Use Dark Theme', 'intelligent-code-assistant')} checked={isDarkMode} onChange={(value) => setAttributes({ isDarkMode: value })} />
+                    <ToggleControl label={__('Compact Spacing Layout', 'intelligent-code-assistant')} help={showLineNumbers ? __('Not available while line numbers are shown.', 'intelligent-code-assistant') : undefined} checked={isCompact} disabled={showLineNumbers} onChange={(value) => setAttributes({ isCompact: value })} />
+                    <SelectControl label={__('Max Panel Height', 'intelligent-code-assistant')} value={maxHeight} options={maxHeightOptions} onChange={(value) => setAttributes({ maxHeight: value })} />
+                    <SelectControl label={__('Code Font Size', 'intelligent-code-assistant')} value={fontSize} options={fontSizeOptions} onChange={(value) => setAttributes({ fontSize: value })} />
+                    <p className="ica-inspector-label">{__('Assistant accent colour', 'intelligent-code-assistant')}</p>
                     <ColorPalette
                         colors={[
                             { name: __('Blue', 'intelligent-code-assistant'), color: '#2563eb' },
@@ -532,43 +553,6 @@ export default function Edit({ attributes, setAttributes, clientId, isCodeExampl
                         checked={assistantDimPage !== false}
                         onChange={(value) => setAttributes({ assistantDimPage: value })}
                     />
-                    <ToggleControl
-                        label={__('Suggest questions with AI', 'intelligent-code-assistant')}
-                        help={__('Shows up to three AI-written starter questions in Ask about this code. Turn off to avoid AI usage for suggestions.', 'intelligent-code-assistant')}
-                        checked={assistantSuggestions !== false}
-                        onChange={(value) => setAttributes({ assistantSuggestions: value })}
-                    />
-                    <TextareaControl
-                        label={__('Your own starter questions', 'intelligent-code-assistant')}
-                        help={__('One per line, up to three. When set, these are shown instead of AI suggestions.', 'intelligent-code-assistant')}
-                        value={assistantStarterQuestions || ''}
-                        rows={4}
-                        onChange={(value) => setAttributes({ assistantStarterQuestions: value })}
-                    />
-                </PanelBody>
-                <PanelBody title={__('Code Display Settings', 'intelligent-code-assistant')} initialOpen={false}>
-                    <Button
-                        variant="secondary"
-                        onClick={handleAutoFill}
-                        disabled={isAnalyzing || !cleanRawText?.trim()}
-                        isBusy={isAnalyzing}
-                        style={{ marginBottom: '12px' }}
-                    >
-                        {isAnalyzing ? __('Detecting metadata…', 'intelligent-code-assistant') : __('Auto-fill Metadata', 'intelligent-code-assistant')}
-                    </Button>
-                    {aiError && <p role="alert" style={{ color: '#cc1818' }}>{aiError}</p>}
-
-                    <TextControl label={__('Filename / Label', 'intelligent-code-assistant')} value={filename || ''} onChange={(value) => setAttributes({ filename: value })} />
-                    <TextControl label={__('Highlight Lines (e.g., 3, 5-8)', 'intelligent-code-assistant')} value={highlightLines || ''} onChange={(value) => setAttributes({ highlightLines: value })} />
-                    <ToggleControl label={__('Show Language Badge', 'intelligent-code-assistant')} checked={showLanguageBadge} onChange={(value) => setAttributes({ showLanguageBadge: value })} />
-                    {showLanguageBadge && <SelectControl label={__('Code Language', 'intelligent-code-assistant')} value={codeLanguage || ''} options={[{ label: __('Auto / Not set', 'intelligent-code-assistant'), value: '' }, { label: 'PHP', value: 'PHP' }, { label: 'JavaScript', value: 'JS' }, { label: 'CSS', value: 'CSS' }, { label: 'HTML', value: 'HTML' }, { label: 'JSON', value: 'JSON' }, { label: 'SQL', value: 'SQL' }, { label: 'Bash', value: 'Bash' }]} onChange={(value) => setAttributes({ codeLanguage: value })} />}
-                    <ToggleControl label={__('Show Line Numbers', 'intelligent-code-assistant')} checked={showLineNumbers} onChange={(value) => setAttributes({ showLineNumbers: value, ...(value && isCompact ? { isCompact: false } : {}) })} />
-                </PanelBody>
-                <PanelBody title={__('Design & Layout', 'intelligent-code-assistant')} initialOpen={false}>
-                    <ToggleControl label={__('Use Dark Theme', 'intelligent-code-assistant')} checked={isDarkMode} onChange={(value) => setAttributes({ isDarkMode: value })} />
-                    <ToggleControl label={__('Compact Spacing Layout', 'intelligent-code-assistant')} checked={isCompact} disabled={showLineNumbers} onChange={(value) => setAttributes({ isCompact: value })} />
-                    <SelectControl label={__('Max Panel Height', 'intelligent-code-assistant')} value={maxHeight} options={maxHeightOptions} onChange={(value) => setAttributes({ maxHeight: value })} />
-                    <SelectControl label={__('Code Font Size', 'intelligent-code-assistant')} value={fontSize} options={fontSizeOptions} onChange={(value) => setAttributes({ fontSize: value })} />
                 </PanelBody>
             </InspectorControls>
 

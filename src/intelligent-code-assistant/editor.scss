@@ -632,169 +632,6 @@
     margin-right: 6px;
 }
 
-/* ==========================================================================
-   NATIVE POST SIDEBAR INTEGRATION (PLACEMENT ABOVE MOVE TO TRASH)
-   ========================================================================== */
-.ica-post-summary-host {
-    grid-column: 1 / -1 !important;
-    width: 100% !important;
-    box-sizing: border-box;
-    margin: 0px 0 8px 0 !important;
-    padding: 0 !important;
-}
-
-.ica-post-summary {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
-
-.ica-post-summary-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 0;
-}
-
-.ica-post-summary-row__right {
-    display: flex;
-    align-items: left;
-    width: 145px;
-    padding: 0;
-}
-
-.ica-post-summary__toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px;
-    border: 0;
-    background-color:#ddf1ff;
-    border-radius:20px;
-    font: inherit;
-    cursor: pointer;
-
-    &:hover {
-        color: var(--wp-admin-theme-color, #3858e9);
-    }
-
-    &:focus-visible {
-        outline: 2px solid var(--wp-admin-theme-color, #3858e9);
-        outline-offset: 2px;
-    }
-}
-
-.ica-post-summary__chevron {
-    width: 12px;
-    height: 12px;
-    flex-shrink: 0;
-    transition: transform 0.15s ease-in-out;
-}
-
-/* Smoothly flip the exact same chevron without layout shifts */
-.ica-post-summary__chevron.is-expanded {
-    transform: rotate(-180deg);
-}
-
-.ica-post-summary__label {
-    font-size: 13px;
-    font-weight: 400;
-    color: #1e1e1e;
-    line-height: 1.4;
-    width:94px;
-}
-
-.ica-post-summary__toggle-right {
-    display: inline-flex;
-    align-items: start;
-    width:145px;
-    gap: 6px;
-}
-
-.ica-post-summary__count {
-    font-size: 13px;
-    padding-left:12px;
-    font-weight: 500;
-    color: #996800;
-    line-height: 1.4;
-
-    &.is-ready {
-        color: #008a20;
-    }
-}
-
-.ica-post-summary__icon {
-    width: 20px;
-    padding: 0;
-}
-
-.ica-post-summary__body {
-    width: 100%;
-    padding: 12px 0;
-    margin-top:15px;
-}
-
-.ica-post-summary__links {
-    display: grid;
-    gap: 8px;
-
-    strong {
-        font-size: 11px;
-        letter-spacing: .04em;
-        color: #646970;
-    }
-
-    ul {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    li {
-        display: grid;
-        grid-template-columns: 16px minmax(0, 1fr);
-        gap: 2px 8px;
-        padding: 6px 0;
-        border-bottom: 1px solid #f0f0f0;
-        font-size: 12px;
-    }
-
-    li:last-child {
-    border-bottom: none;
-} 
-
-    a {
-        color: var(--wp-admin-theme-color, #3858e9);
-        text-decoration: none;
-        overflow-wrap: anywhere;
-
-        &:hover, &:focus-visible {
-            text-decoration: underline;
-        }
-    }
-}
-
-.ica-post-summary__state {
-    grid-column: 1;
-    grid-row: 1;
-
-    &.is-ready { color: #008a20; }
-    &.needs-attention { color: #996800; }
-}
-
-.ica-post-summary__state-label {
-    grid-column: 2;
-    grid-row: 2;
-    color: #646970;
-    font-size: 11px;
-}
-
-.ica-post-summary__external {
-    margin-left: 4px;
-    font-size: 10px;
-}
-
 /* Header Toolbar SlotFill Styles */
 .ica-header-toolbar-host {
     order: -9999;
@@ -911,4 +748,17 @@
 	font-size: 11px;
 	font-weight: 500;
 	text-transform: uppercase;
+}
+
+.ica-inspector-help {
+	margin: 0 0 12px;
+	color: #757575;
+	font-size: 12px;
+}
+
+.ica-ai-workspace__card-links {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 4px;
 }

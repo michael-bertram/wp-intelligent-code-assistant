@@ -116,7 +116,7 @@ function closeAssistantFor(block) {
 		return;
 	}
 
-	drawer.querySelector('.ai-assistant-header .explanation-close-btn')?.click();
+	drawer.querySelector('[data-wp-on--click="actions.closeAssistant"]')?.click();
 }
 
 function setActiveBlock(nextBlock) {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Reorganised the block sidebar into three panels: Assistant (status, AI suggestions, your own starter questions), Code (auto-fill, filename, language, highlight, line numbers) and Appearance (theme, compact, height, font size, accent colour, dim page).
+- Removed the duplicate readiness summary from the post sidebar. Each snippet card in the Code Assistant workspace now has an "Edit Code Example" link instead. Removed the unused Reader Insights sidebar panel file.
+- Fixed "Explain selected line" showing in the assistant menu before a line was selected.
 - Restyled the Code Assistant modal: accent-coloured header, blue-tinted panel, larger default size (about 520px) and a roomier expanded size (about 880px).
 - The rest of the page now fades while the assistant is open, leaving the focused code block bright. Press Escape to close the assistant.
 - Redesigned the suggested questions in "Ask about this code" as accent chips, distinct from the knowledge check answers.

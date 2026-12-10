@@ -21,20 +21,33 @@ function intelligent_code_assistant_register_blocks() {
 }
 add_action( 'init', 'intelligent_code_assistant_register_blocks' );
 
-/** Enqueue front-end utility scripts. */
-add_action( 'wp_enqueue_scripts', function() {
-	wp_enqueue_script( 'canvas-confetti', 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js', array(), null, true );
-} );
-
-/** Enqueue Prism.js assets on the front-end for syntax highlighting. */
-function wpe_enqueue_syntax_highlighter_assets() {
-	if ( ! is_admin() ) {
-		wp_enqueue_script( 'prism-js', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js', array(), '1.29.0', true );
-		wp_enqueue_script( 'prism-autoloader', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js', array( 'prism-js' ), '1.29.0', true );
-		wp_enqueue_style( 'prism-theme', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css', array(), '1.29.0' );
-	}
+/**
+ * Register Prism.js (syntax highlighting) without enqueueing it.
+ *
+ * Prism is only enqueued by the block's render template, so pages without an
+ * Intelligent Code block load no third-party assets. The previous
+ * canvas-confetti script was never called by the plugin and has been removed.
+ */
+function intelligent_code_assistant_register_prism_assets() {
+	wp_register_script( 'prism-js', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js', array(), '1.29.0', true );
+	wp_register_script( 'prism-autoloader', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js', array( 'prism-js' ), '1.29.0', true );
+	wp_register_style( 'prism-theme', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css', array(), '1.29.0' );
 }
-add_action( 'wp_enqueue_scripts', 'wpe_enqueue_syntax_highlighter_assets' );
+add_action( 'wp_enqueue_scripts', 'intelligent_code_assistant_register_prism_assets' );
+
+/**
+ * Enqueue Prism.js. Called from the block render template.
+ *
+ * Sites that prefer their own highlighter, or want to self-host Prism, can
+ * return false from the `intelligent_code_assistant_load_prism` filter.
+ */
+function intelligent_code_assistant_enqueue_prism() {
+	if ( is_admin() || ! apply_filters( 'intelligent_code_assistant_load_prism', true ) ) {
+		return;
+	}
+	wp_enqueue_script( 'prism-autoloader' );
+	wp_enqueue_style( 'prism-theme' );
+}
 
 /* ========================================================================== 
    WORDPRESS ABILITIES API & AI INTEGRATION

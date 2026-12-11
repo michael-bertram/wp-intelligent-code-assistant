@@ -6,7 +6,7 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import { registerPlugin } from '@wordpress/plugins';
 import apiFetch from '@wordpress/api-fetch';
 
-const BLOCK_NAME = 'wpe/intelligent-code-assistant';
+const BLOCK_NAME = 'ica/intelligent-code-assistant';
 
 function decodeEntities(value = '') {
     if (typeof document === 'undefined') return String(value);
@@ -36,8 +36,8 @@ function getInnerBlock(block, name) {
 
 function extractCanonicalSnippet(block) {
     const attrs = block?.attributes || {};
-    const content = getInnerBlock(block, 'wpe/code-content');
-    const header = getInnerBlock(block, 'wpe/code-header');
+    const content = getInnerBlock(block, 'ica/code-content');
+    const header = getInnerBlock(block, 'ica/code-header');
     const rawCode = content?.attributes?.code
         ?? content?.attributes?.content
         ?? attrs.code
@@ -521,7 +521,7 @@ function useArticleCodeStatus() {
         // an article-local code fingerprint when the block really has local code
         // content; otherwise canonical saved code is the single source of truth.
         const hasArticleLocalCode = (item.block.innerBlocks || []).some(
-            (innerBlock) => innerBlock.name === 'wpe/code-content'
+            (innerBlock) => innerBlock.name === 'ica/code-content'
         );
         const articleRawCode = hasArticleLocalCode ? extractCanonicalSnippet(item.block).rawCode : '';
         const localCodeChanged = Boolean(

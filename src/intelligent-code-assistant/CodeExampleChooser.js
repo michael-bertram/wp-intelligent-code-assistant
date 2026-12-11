@@ -5,15 +5,15 @@ import { useMemo, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import './code-example-browser.scss';
 
-const EMPTY_CODE_EXAMPLE_CONTENT = `<!-- wp:wpe/intelligent-code-assistant -->
-<div class="wp-block-wpe-intelligent-code-assistant task-block"><!-- wp:wpe/code-header -->
-<div class="wp-block-wpe-code-header task-title"></div>
-<!-- /wp:wpe/code-header -->
+const EMPTY_CODE_EXAMPLE_CONTENT = `<!-- wp:ica/intelligent-code-assistant -->
+<div class="wp-block-ica-intelligent-code-assistant task-block"><!-- wp:ica/code-header -->
+<div class="wp-block-ica-code-header task-title"></div>
+<!-- /wp:ica/code-header -->
 
-<!-- wp:wpe/code-content -->
-<div class="wp-block-wpe-code-content"></div>
-<!-- /wp:wpe/code-content --></div>
-<!-- /wp:wpe/intelligent-code-assistant -->`;
+<!-- wp:ica/code-content -->
+<div class="wp-block-ica-code-content"></div>
+<!-- /wp:ica/code-content --></div>
+<!-- /wp:ica/intelligent-code-assistant -->`;
 
 const decodeTitle = (value = '') => {
     const textarea = document.createElement('textarea');

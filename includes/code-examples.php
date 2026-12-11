@@ -76,11 +76,11 @@ function intelligent_code_assistant_register_code_example_post_type() {
 			'map_meta_cap'        => true,
 			'template'            => array(
 				array(
-					'wpe/intelligent-code-assistant',
+					'ica/intelligent-code-assistant',
 					array(),
 					array(
-						array( 'wpe/code-header' ),
-						array( 'wpe/code-content' ),
+						array( 'ica/code-header' ),
+						array( 'ica/code-content' ),
 					),
 				),
 			),
@@ -137,7 +137,7 @@ function intelligent_code_assistant_bind_canonical_code_example_block( $post_id,
 	}
 
 	$blocks = parse_blocks( $post->post_content );
-	if ( 1 !== count( $blocks ) || 'wpe/intelligent-code-assistant' !== ( $blocks[0]['blockName'] ?? '' ) ) {
+	if ( 1 !== count( $blocks ) || 'ica/intelligent-code-assistant' !== ( $blocks[0]['blockName'] ?? '' ) ) {
 		return;
 	}
 
@@ -173,7 +173,7 @@ function intelligent_code_assistant_get_canonical_block( $code_example_id ) {
 	}
 
 	foreach ( parse_blocks( $code_example->post_content ) as $candidate ) {
-		if ( 'wpe/intelligent-code-assistant' === ( $candidate['blockName'] ?? '' ) ) {
+		if ( 'ica/intelligent-code-assistant' === ( $candidate['blockName'] ?? '' ) ) {
 			return $candidate;
 		}
 	}
@@ -193,7 +193,7 @@ function intelligent_code_assistant_get_canonical_block( $code_example_id ) {
  * @return array
  */
 function intelligent_code_assistant_resolve_code_example_reference( $parsed_block ) {
-	if ( 'wpe/intelligent-code-assistant' !== ( $parsed_block['blockName'] ?? '' ) ) {
+	if ( 'ica/intelligent-code-assistant' !== ( $parsed_block['blockName'] ?? '' ) ) {
 		return $parsed_block;
 	}
 
@@ -390,7 +390,7 @@ add_action(
 					$blocks = parse_blocks( $post->post_content );
 					$found  = false;
 					foreach ( $blocks as &$block ) {
-						if ( 'wpe/intelligent-code-assistant' !== ( $block['blockName'] ?? '' ) ) {
+						if ( 'ica/intelligent-code-assistant' !== ( $block['blockName'] ?? '' ) ) {
 							continue;
 						}
 						$line_explanations = $request->get_param( 'generatedLineExplanations' );

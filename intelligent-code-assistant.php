@@ -1245,7 +1245,7 @@ if ( ! function_exists( 'intelligent_code_assistant_resolve_public_code' ) ) {
         };
         $find = static function( $blocks ) use ( &$find, $normalize, $code_example_id, $supplied_code ) {
             foreach ( $blocks as $block ) {
-                if ( 'wpe/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
+                if ( 'ica/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
                     $attrs = $block['attrs'] ?? array();
                     if ( absint( $attrs['codeExampleId'] ?? 0 ) !== absint( $code_example_id ) ) continue;
                     $source = $block;
@@ -1253,7 +1253,7 @@ if ( ! function_exists( 'intelligent_code_assistant_resolve_public_code' ) ) {
                         $canonical = get_post( absint( $code_example_id ) );
                         if ( ! $canonical || 'code_snippet' !== $canonical->post_type || 'publish' !== $canonical->post_status ) continue;
                         foreach ( parse_blocks( $canonical->post_content ) as $candidate ) {
-                            if ( 'wpe/intelligent-code-assistant' === ( $candidate['blockName'] ?? '' ) ) {
+                            if ( 'ica/intelligent-code-assistant' === ( $candidate['blockName'] ?? '' ) ) {
                                 $source = $candidate;
                                 break;
                             }
@@ -1262,7 +1262,7 @@ if ( ! function_exists( 'intelligent_code_assistant_resolve_public_code' ) ) {
                     $parts = array( $source );
                     while ( $parts ) {
                         $part = array_shift( $parts );
-                        if ( 'wpe/code-content' === ( $part['blockName'] ?? '' ) ) {
+                        if ( 'ica/code-content' === ( $part['blockName'] ?? '' ) ) {
                             $attrs = $part['attrs'] ?? array();
                             $code = $attrs['code'] ?? $attrs['content'] ?? ( $part['innerHTML'] ?? '' );
                             if ( '' !== $normalize( $code ) && hash_equals( $normalize( $code ), $normalize( $supplied_code ) ) ) return $code;
@@ -1877,6 +1877,7 @@ require_once __DIR__ . '/includes/analytics-summary.php';
 require_once __DIR__ . '/includes/posts-list-column.php';
 require_once __DIR__ . '/includes/suggested-questions.php';
 require_once __DIR__ . '/includes/settings-privacy.php';
+require_once __DIR__ . '/includes/namespace-migration.php';
 
 
 /*
@@ -1955,7 +1956,7 @@ add_action( 'rest_api_init', function () {
 				$code_hash = sanitize_text_field( (string) $request->get_param( 'generatedAssistanceCodeHash' ) );
 				$update_block = function ( &$items ) use ( &$update_block, &$updated, $explanation, $line_explanations, $knowledge_check, $code_hash ) {
 					foreach ( $items as &$block ) {
-						if ( 'wpe/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
+						if ( 'ica/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
 							$block['attrs'] = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
 							$block['attrs']['generatedExplanation'] = $explanation;
 							$block['attrs']['generatedLineExplanations'] = $line_explanations;

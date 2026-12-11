@@ -187,7 +187,7 @@ function* askCodeQuestion(context, question, source = 'typed') {
   }
 }
 
-const { state } = store('wpe', {
+const { state } = store('ica', {
   state: {
     currentlyOpenId: null,
     registeredIds: [],

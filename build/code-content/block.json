@@ -1,11 +1,11 @@
 {
   "apiVersion": 3,
-  "name": "wpe/code-content",
+  "name": "ica/code-content",
   "title": "Code Content",
   "category": "widgets",
   "icon": "embed-generic",
   "parent": [
-    "wpe/intelligent-code-assistant"
+    "ica/intelligent-code-assistant"
   ],
   "supports": {
     "html": false,
@@ -15,12 +15,12 @@
     "code": {
       "type": "string",
       "source": "text",
-      "selector": "div.wp-block-wpe-code-content"
+      "selector": "div.wp-block-ica-code-content"
     },
     "content": {
       "type": "string",
       "source": "text",
-      "selector": "div.wp-block-wpe-code-content"
+      "selector": "div.wp-block-ica-code-content"
     }
   },
   "editorScript": "file:./index.js"

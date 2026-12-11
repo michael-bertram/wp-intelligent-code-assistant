@@ -97,7 +97,7 @@
             setLoading(true);
             try {
                 const next = await Promise.all(currentIds.map(async (id) => {
-                    const record = await wp.apiFetch({ path: '/wp/v2/ica_code_example/' + id + '?context=edit' });
+                    const record = await wp.apiFetch({ path: '/wp/v2/code_snippet/' + id + '?context=edit' });
                     const parsed = wp.blocks.parse(record?.content?.raw || '');
                     const details = getCode(parsed);
                     return {
@@ -149,8 +149,8 @@
                 const core = wp.data.select('core');
                 const currentIds = idsKey ? idsKey.split(',').map(Number) : [];
                 const signature = JSON.stringify(currentIds.map((id) => {
-                    const record = core?.getEditedEntityRecord?.('postType', 'ica_code_example', id)
-                        || core?.getEntityRecord?.('postType', 'ica_code_example', id);
+                    const record = core?.getEditedEntityRecord?.('postType', 'code_snippet', id)
+                        || core?.getEntityRecord?.('postType', 'code_snippet', id);
                     return [id, record?.content?.raw || '', record?.content?.rendered || ''];
                 }));
                 if (previousSignature && signature !== previousSignature) {
@@ -179,7 +179,7 @@
             let done = 0;
             try {
                 for (const item of pending) {
-                    const record = await wp.apiFetch({ path: '/wp/v2/ica_code_example/' + item.id + '?context=edit' });
+                    const record = await wp.apiFetch({ path: '/wp/v2/code_snippet/' + item.id + '?context=edit' });
                     const parsed = wp.blocks.parse(record?.content?.raw || '');
                     const details = getCode(parsed);
                     if (!details?.code?.trim()) {

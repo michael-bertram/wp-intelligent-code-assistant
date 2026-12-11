@@ -1,4 +1,6 @@
-const ANALYTICS_ENDPOINT = '/wp-json/intelligent-code-assistant/v1/analytics-event';
+import { pluginRestUrl } from './rest-url';
+
+const getAnalyticsEndpoint = () => pluginRestUrl('analytics-event');
 
 export const ANALYTICS_EVENTS = Object.freeze({
   EXPLAIN_CODE: 'explain_code',
@@ -64,10 +66,10 @@ export function recordAnalyticsEvent(event, context = {}, metadata = {}) {
   try {
     if (navigator.sendBeacon) {
       const blob = new Blob([body], { type: 'application/json' });
-      return navigator.sendBeacon(ANALYTICS_ENDPOINT, blob);
+      return navigator.sendBeacon(getAnalyticsEndpoint(), blob);
     }
 
-    fetch(ANALYTICS_ENDPOINT, {
+    fetch(getAnalyticsEndpoint(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body,

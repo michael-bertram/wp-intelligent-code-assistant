@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed "Ask about this code", suggested questions, analytics and mark-complete on sites that are in a subdirectory or use plain permalinks: the front-end scripts called a hardcoded `/wp-json/` address. They now use the REST address the page advertises in its head.
+- Removed the legacy "Code Assistance" editor sidebar (`assets/post-assistance.js`). It duplicated the article workspace and toolbar button, and called the pre-migration `ica_code_example` post type, which returns "No route was found".
 - Renamed the plugin's display name from "WP Intelligent Code Assistant" to "Intelligent Code Assistant". The folder, text domain, block names and function prefixes are unchanged, so nothing breaks on update.
 - WordPress.org readiness: the GitHub updater is now optional (`includes/github-updater.php` is loaded only if present) and is left out of the directory build together with the `Update URI` header.
 - Prism.js is used from `assets/vendor/prism/` when present, falling back to cdnjs otherwise. Run `bin/vendor-prism.sh` to bundle it; `bin/build-wporg.sh` refuses to build without it and strips the CDN fallback.

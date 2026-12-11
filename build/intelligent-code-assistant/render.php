@@ -6,6 +6,11 @@
  * for technical tutorial content.
  */
 
+// Load Prism only on pages that actually render this block.
+if ( function_exists( 'intelligent_code_assistant_enqueue_prism' ) ) {
+	intelligent_code_assistant_enqueue_prism();
+}
+
 $persistent_id = ! empty( $attributes['id'] )
 	? $attributes['id']
 	: wp_unique_id( 'wpe-code-' );

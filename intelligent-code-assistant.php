@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       WP Intelligent Code Assistant
+ * Plugin Name:       Intelligent Code Assistant
  * Description:       An interactive code block with inline AI assistance for technical articles, powered by the WordPress AI Client, Abilities API and Interactivity API.
  * Version:           2.0.0
  * Requires at least: 6.7

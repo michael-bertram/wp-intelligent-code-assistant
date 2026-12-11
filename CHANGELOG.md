@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Renamed the plugin's display name from "WP Intelligent Code Assistant" to "Intelligent Code Assistant". The folder, text domain, block names and function prefixes are unchanged, so nothing breaks on update.
 - WordPress.org readiness: the GitHub updater is now optional (`includes/github-updater.php` is loaded only if present) and is left out of the directory build together with the `Update URI` header.
 - Prism.js is used from `assets/vendor/prism/` when present, falling back to cdnjs otherwise. Run `bin/vendor-prism.sh` to bundle it; `bin/build-wporg.sh` refuses to build without it and strips the CDN fallback.
 - Added `uninstall.php`: deleting the plugin drops the analytics table, options and plugin transients. Posts and Code Examples are kept.

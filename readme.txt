@@ -1,4 +1,4 @@
-=== WP Intelligent Code Assistant ===
+=== Intelligent Code Assistant ===
 Contributors:      michaelbertram
 Tags:              code, artificial intelligence, interactivity, developer tools, blocks
 Requires at least: 6.7
@@ -12,7 +12,7 @@ Interactive Gutenberg code examples with contextual AI assistance and Reader Ins
 
 == Description ==
 
-WP Intelligent Code Assistant keeps readers inside technical articles when they need help understanding a code example.
+Intelligent Code Assistant keeps readers inside technical articles when they need help understanding a code example.
 
 Code Examples can provide contextual reader tools including Explain Code, Explain Line, Ask about this code, and Check Your Understanding. WordPress supplies the surrounding code and tutorial context to the configured AI provider through the WordPress AI Client.
 
@@ -24,7 +24,7 @@ The plugin uses WordPress-native architecture including Gutenberg, the Interacti
 
 1. Upload the plugin to your WordPress plugins directory.
 2. Install and configure the required WordPress AI provider/connector for your site.
-3. Activate WP Intelligent Code Assistant.
+3. Activate Intelligent Code Assistant.
 4. Add an Intelligent Code Assistant block or referenced Code Example to an article.
 5. Configure the code example and enable the reader assistance features you want to expose.
 

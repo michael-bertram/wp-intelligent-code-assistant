@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a Settings screen (Intelligent Code > Settings): turn visitor AI ("Ask about this code" and suggested questions) and reader analytics on or off, and delete analytics older than a chosen number of days. New installs start with both off; existing sites keep their current behaviour. When visitor AI is off, the Ask option is hidden from visitors and the endpoints refuse them; editors are unaffected.
+- Added suggested privacy policy text under Settings > Privacy.
+- Now requires WordPress 7.0 (the AI Client); tested up to 7.1.
+- Code Snippets are non-public by default again (use the `intelligent_code_assistant_code_snippet_public` filter to change it).
+- A second copy of the plugin installed under another folder no longer causes a fatal error; the first one loaded wins.
 - Fixed "Ask about this code", suggested questions, analytics and mark-complete on sites that are in a subdirectory or use plain permalinks: the front-end scripts called a hardcoded `/wp-json/` address. They now use the REST address the page advertises in its head.
 - Removed the legacy "Code Assistance" editor sidebar (`assets/post-assistance.js`). It duplicated the article workspace and toolbar button, and called the pre-migration `ica_code_example` post type, which returns "No route was found".
 - Renamed the plugin's display name from "WP Intelligent Code Assistant" to "Intelligent Code Assistant". The folder, text domain, block names and function prefixes are unchanged, so nothing breaks on update.

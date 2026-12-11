@@ -3,7 +3,7 @@
  * Plugin Name:       Intelligent Code Assistant
  * Description:       An interactive code block with inline AI assistance for technical articles, powered by the WordPress AI Client, Abilities API and Interactivity API.
  * Version:           2.0.0
- * Requires at least: 6.7
+ * Requires at least: 7.0
  * Requires PHP:      7.4
  * Author:            Michael Bertram
  * License:           GPL-2.0-or-later
@@ -1339,9 +1339,10 @@ if ( ! function_exists( 'intelligent_code_assistant_with_connector_access' ) ) {
 		 * Filter whether reader questions may use the WP Engine AI Connector
 		 * when the visitor is not a logged-in editor.
 		 *
-		 * @param bool $authorize Whether to authorize the request. Default true.
+		 * @param bool $authorize Whether to authorize the request. Defaults to the
+		 * "Visitor AI" setting (on for sites that existed before the setting, off for new installs).
 		 */
-		if ( ! apply_filters( 'intelligent_code_assistant_authorize_reader_ai_requests', true ) ) {
+		if ( ! ( function_exists( 'intelligent_code_assistant_visitor_ai_enabled' ) ? intelligent_code_assistant_visitor_ai_enabled() : (bool) apply_filters( 'intelligent_code_assistant_authorize_reader_ai_requests', true ) ) ) {
 			return $callback();
 		}
 
@@ -1875,6 +1876,7 @@ require_once __DIR__ . '/includes/reader-insights-assets.php';
 require_once __DIR__ . '/includes/analytics-summary.php';
 require_once __DIR__ . '/includes/posts-list-column.php';
 require_once __DIR__ . '/includes/suggested-questions.php';
+require_once __DIR__ . '/includes/settings-privacy.php';
 
 
 /*
@@ -1998,3 +2000,11 @@ add_action( 'rest_api_init', function () {
 		)
 	);
 } );
+
+/** Stop the analytics clean-up when the plugin is deactivated. */
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		wp_clear_scheduled_hook( 'intelligent_code_assistant_prune_analytics' );
+	}
+);

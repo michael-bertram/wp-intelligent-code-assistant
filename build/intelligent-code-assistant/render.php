@@ -388,9 +388,11 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 							<button type="button" class="explain-button" data-wp-on--click="actions.explainCode">
 								<?php esc_html_e( 'Explain this code', 'intelligent-code-assistant' ); ?>
 							</button>
+							<?php if ( ! function_exists( 'intelligent_code_assistant_reader_ai_available_to_current_user' ) || intelligent_code_assistant_reader_ai_available_to_current_user() ) : ?>
 							<button type="button" class="ask-code-button" data-wp-on--click="actions.showAskCode">
 								<?php esc_html_e( 'Ask about this code', 'intelligent-code-assistant' ); ?>
 							</button>
+							<?php endif; ?>
 							<button type="button" class="check-understanding-button" data-wp-on--click="actions.generateUnderstandingCheck">
 								<?php esc_html_e( 'Check understanding', 'intelligent-code-assistant' ); ?>
 							</button>

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- WordPress.org readiness: the GitHub updater is now optional (`includes/github-updater.php` is loaded only if present) and is left out of the directory build together with the `Update URI` header.
+- Prism.js is used from `assets/vendor/prism/` when present, falling back to cdnjs otherwise. Run `bin/vendor-prism.sh` to bundle it; `bin/build-wporg.sh` refuses to build without it and strips the CDN fallback.
+- Added `uninstall.php`: deleting the plugin drops the analytics table, options and plugin transients. Posts and Code Examples are kept.
+- readme.txt now includes the required compatibility fields and sections on AI provider use, stored analytics, rate limiting and third-party code.
 - Stopped tracking `node_modules/` in git (it was already listed in `.gitignore`). Clones are much smaller; run `npm install` to restore dependencies.
 - Removed the unused canvas-confetti script that was loaded from a CDN on every front-end page.
 - Prism.js (syntax highlighting) now loads only on pages that render an Intelligent Code block, instead of every front-end page. Return `false` from the `intelligent_code_assistant_load_prism` filter to load your own highlighter.

@@ -129,6 +129,11 @@ npm start
 
 Production assets in `build/` are intentionally tracked. Rebuild and commit them whenever source assets change.
 
+## Releases
+
+- **GitHub release** (`npm run release`): includes the GitHub updater.
+- **WordPress.org build**: run `bin/vendor-prism.sh` once (needs network), commit `assets/vendor/prism/`, then `bin/build-wporg.sh`. The result is `intelligent-code-assistant-wporg.zip` without the updater, the `Update URI` header or any CDN URL.
+
 ## Project status
 
 This repository is an experimental exploration of native WordPress AI integration and intelligent technical content. It demonstrates how WordPress's existing content and application architecture can work hand in hand with AI without requiring the AI layer to own the underlying content model or analytics.

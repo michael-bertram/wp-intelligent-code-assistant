@@ -3,6 +3,11 @@
  * Plugin Name:       WP Intelligent Code Assistant
  * Description:       An interactive code block with inline AI assistance for technical articles, powered by the WordPress AI Client, Abilities API and Interactivity API.
  * Version:           2.0.0
+ * Requires at least: 6.7
+ * Requires PHP:      7.4
+ * Author:            Michael Bertram
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Update URI:        https://github.com/michael-bertram/wp-intelligent-code-assistant
  * Text Domain:       intelligent-code-assistant
  */
@@ -11,7 +16,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/includes/github-updater.php';
+// The GitHub updater is only present in GitHub-distributed builds. The
+// WordPress.org build omits this file (and the Update URI header) because
+// WordPress.org delivers updates itself. See bin/build-wporg.sh.
+if ( file_exists( __DIR__ . '/includes/github-updater.php' ) ) {
+	require_once __DIR__ . '/includes/github-updater.php';
+}
 
 /** Register custom block types from the build directory metadata. */
 function intelligent_code_assistant_register_blocks() {
@@ -24,14 +34,33 @@ add_action( 'init', 'intelligent_code_assistant_register_blocks' );
 /**
  * Register Prism.js (syntax highlighting) without enqueueing it.
  *
- * Prism is only enqueued by the block's render template, so pages without an
- * Intelligent Code block load no third-party assets. The previous
- * canvas-confetti script was never called by the plugin and has been removed.
+ * Uses the copy in assets/vendor/prism/ when present (see
+ * bin/vendor-prism.sh). Otherwise falls back to cdnjs, which GitHub-distributed
+ * builds may use but the WordPress.org build must not: that build refuses to
+ * package without the local copy.
  */
 function intelligent_code_assistant_register_prism_assets() {
+	$local_dir = plugin_dir_path( __FILE__ ) . 'assets/vendor/prism/';
+	$local_url = plugin_dir_url( __FILE__ ) . 'assets/vendor/prism/';
+
+	if ( file_exists( $local_dir . 'prism.js' ) && file_exists( $local_dir . 'prism-autoloader.min.js' ) ) {
+		wp_register_script( 'prism-js', $local_url . 'prism.js', array(), '1.29.0', true );
+		wp_register_script( 'prism-autoloader', $local_url . 'prism-autoloader.min.js', array( 'prism-js' ), '1.29.0', true );
+		// Language files are loaded on demand from the bundled components folder.
+		wp_add_inline_script(
+			'prism-autoloader',
+			'if(window.Prism&&Prism.plugins&&Prism.plugins.autoloader){Prism.plugins.autoloader.languages_path=' . wp_json_encode( $local_url . 'components/' ) . ';}',
+			'after'
+		);
+		wp_register_style( 'prism-theme', $local_url . 'prism-tomorrow.min.css', array(), '1.29.0' );
+		return;
+	}
+
+	// ica-cdn-fallback:start (removed from the WordPress.org build by bin/build-wporg.sh)
 	wp_register_script( 'prism-js', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js', array(), '1.29.0', true );
 	wp_register_script( 'prism-autoloader', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js', array( 'prism-js' ), '1.29.0', true );
 	wp_register_style( 'prism-theme', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css', array(), '1.29.0' );
+	// ica-cdn-fallback:end
 }
 add_action( 'wp_enqueue_scripts', 'intelligent_code_assistant_register_prism_assets' );
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Removed the duplicate "Code Assistance" sidebar (the `<>` icon in the editor's top toolbar). The ✦ Code Assistant status button and the Code Assistant workspace already provide the same status and "Generate all" action.
 - Stopped tracking `node_modules/` in git (it was already listed in `.gitignore`). Clones are much smaller; run `npm install` to restore dependencies.
 - Removed the unused canvas-confetti script that was loaded from a CDN on every front-end page.
 - Prism.js (syntax highlighting) now loads only on pages that render an Intelligent Code block, instead of every front-end page. Return `false` from the `intelligent_code_assistant_load_prism` filter to load your own highlighter.

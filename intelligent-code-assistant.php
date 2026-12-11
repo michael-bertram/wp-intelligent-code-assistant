@@ -1841,27 +1841,6 @@ require_once __DIR__ . '/includes/suggested-questions.php';
 
 
 /**
- * Add the post-level reader-assistance workspace to the block editor.
- * It tracks completion across reusable Code Snippets referenced by the post
- * and can generate/persist assistance for all incomplete snippets in sequence.
- */
-add_action( 'enqueue_block_editor_assets', function () {
-	$asset_path = __DIR__ . '/assets/post-assistance.js';
-	if ( ! file_exists( $asset_path ) ) {
-		return;
-	}
-
-	wp_enqueue_script(
-		'ica-post-assistance',
-		plugins_url( 'assets/post-assistance.js', __FILE__ ),
-		array( 'wp-plugins', 'wp-edit-post', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-api-fetch', 'wp-blocks', 'wp-i18n' ),
-		(string) filemtime( $asset_path ),
-		true
-	);
-} );
-
-
-/**
  * Persist generated reader assistance on the canonical Code Snippet.
  *
  * The editor's block attributes are stored in the canonical post content.

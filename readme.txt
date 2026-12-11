@@ -1,5 +1,5 @@
 === WP Intelligent Code Assistant ===
-Contributors:      michael-bertram
+Contributors:      michaelbertram
 Tags:              code, artificial intelligence, interactivity, developer tools, blocks
 Requires at least: 6.7
 Tested up to:      6.9
@@ -39,6 +39,8 @@ For development builds, run `npm install` followed by `npm run build`.
 **Rate limiting.** To limit abuse of the public assistant, the plugin keeps a short-lived counter keyed by a one-way hash (HMAC with your site's salt) of the visitor's IP address and browser string. The hash is used only as a temporary key; the IP address itself is not stored. Counters expire automatically.
 
 **Removing data.** Deleting the plugin from the Plugins screen drops the analytics table, plugin options and temporary counters. Your posts and Code Examples are kept.
+
+**Artwork.** The plugin logo (`assets/intelligent-code-logo.png`) is original work by the plugin author and is released under the same GPL-2.0-or-later licence as the code.
 
 **Third-party code.** Syntax highlighting uses Prism.js 1.29.0 (MIT licence), bundled with the plugin in `assets/vendor/prism/`. No scripts or styles are loaded from a CDN in the WordPress.org build.
 

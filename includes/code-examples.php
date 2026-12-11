@@ -57,11 +57,11 @@ function intelligent_code_assistant_register_code_example_post_type() {
 		'code_snippet',
 		array(
 			'labels'              => $labels,
-			// Code Examples are reusable building blocks, not standalone pages.
-			// Keeping them non-public stops them appearing in sitemaps, search
-			// and via ?code_snippet= URLs. Filter to true to restore the old behaviour.
-			'public'              => (bool) apply_filters( 'intelligent_code_assistant_code_snippet_public', false ),
-			'publicly_queryable'  => (bool) apply_filters( 'intelligent_code_assistant_code_snippet_public', false ),
+			// Public by default, as in earlier releases. To keep reusable Code Examples
+			// out of sitemaps, search and ?code_snippet= URLs, return false from this
+			// filter: add_filter( 'intelligent_code_assistant_code_snippet_public', '__return_false' );
+			'public'              => (bool) apply_filters( 'intelligent_code_assistant_code_snippet_public', true ),
+			'publicly_queryable'  => (bool) apply_filters( 'intelligent_code_assistant_code_snippet_public', true ),
 			'show_ui'             => true,
 			'show_in_menu'        => true,
 			'show_in_admin_bar'   => true,

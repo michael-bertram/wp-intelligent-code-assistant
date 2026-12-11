@@ -5,7 +5,7 @@
 - Stopped tracking `node_modules/` in git (it was already listed in `.gitignore`). Clones are much smaller; run `npm install` to restore dependencies.
 - Removed the unused canvas-confetti script that was loaded from a CDN on every front-end page.
 - Prism.js (syntax highlighting) now loads only on pages that render an Intelligent Code block, instead of every front-end page. Return `false` from the `intelligent_code_assistant_load_prism` filter to load your own highlighter.
-- Code Examples (`code_snippet`) are no longer public, so they no longer appear in sitemaps, site search or via `?code_snippet=` URLs. Return `true` from the `intelligent_code_assistant_code_snippet_public` filter to restore the old behaviour. Existing rewrite rules are unaffected (the post type never had a pretty permalink).
+- New filter `intelligent_code_assistant_code_snippet_public` (default `true`, so behaviour is unchanged). Return `false` to make Code Examples non-public: they then stay out of sitemaps, site search and `?code_snippet=` URLs.
 
 ## 2.0.0
 

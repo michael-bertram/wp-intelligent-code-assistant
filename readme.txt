@@ -72,6 +72,8 @@ Reader Insights surfaces interaction counts, commonly explained lines, repeated 
 * New Settings screen: turn visitor AI and reader analytics on or off, and delete old analytics automatically. New installs start with both off; existing sites keep working as before.
 * Added suggested privacy policy text.
 * Requires WordPress 7.0 (the WordPress AI Client); tested up to 7.1.
+
+= 2.0.0 =
 * Redesigned the Intelligent Code dashboard. The Overview is now a live dashboard with headline numbers, an interactions-over-time chart, most active articles, most asked questions and snippets that still need an explanation.
 * Added a date range filter (7, 30, 90 days or all time) to the Overview, Reader Insights and Code Snippet Insights screens, including each article and snippet detail page.
 * Added an interactions-over-time chart and a most asked reader questions list to every insights screen. Questions asked using a suggested question are marked, and new questions record whether they were suggested or typed.

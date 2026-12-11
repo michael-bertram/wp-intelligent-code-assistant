@@ -68,7 +68,7 @@ Reader Insights surfaces interaction counts, commonly explained lines, repeated 
 
 == Changelog ==
 
-= 2.0.0 =
+= Unreleased =
 * New Settings screen: turn visitor AI and reader analytics on or off, and delete old analytics automatically. New installs start with both off; existing sites keep working as before.
 * Added suggested privacy policy text.
 * Requires WordPress 7.0 (the WordPress AI Client); tested up to 7.1.

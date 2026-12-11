@@ -24,9 +24,11 @@ tar --exclude=./node_modules --exclude=./.git --exclude=./.github --exclude=./bi
     --exclude='./*.zip' --exclude=./.DS_Store -cf - . | tar -xf - -C "$OUT"
 
 rm -f "$OUT/includes/github-updater.php"
-sed -i '/^ \* Update URI:/d' "$OUT/intelligent-code-assistant.php"
+# Portable in-place edit (works with both GNU sed on Linux and BSD sed on macOS).
+sed -i.bak '/^ \* Update URI:/d' "$OUT/intelligent-code-assistant.php"
 # Remove the CDN fallback; the directory build uses only the bundled Prism.
-sed -i '/ica-cdn-fallback:start/,/ica-cdn-fallback:end/d' "$OUT/intelligent-code-assistant.php"
+sed -i.bak '/ica-cdn-fallback:start/,/ica-cdn-fallback:end/d' "$OUT/intelligent-code-assistant.php"
+rm -f "$OUT/intelligent-code-assistant.php.bak"
 
 if grep -rqE "cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|api\.github\.com" "$OUT" --include=*.php --include=*.js --exclude-dir=node_modules --exclude-dir=vendor --exclude-dir=build; then
 	echo "Found a CDN or GitHub URL in the package. Review before submitting:" >&2

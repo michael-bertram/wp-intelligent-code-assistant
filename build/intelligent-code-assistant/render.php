@@ -6,6 +6,10 @@
  * for technical tutorial content.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Load Prism only on pages that actually render this block.
 if ( function_exists( 'intelligent_code_assistant_enqueue_prism' ) ) {
 	intelligent_code_assistant_enqueue_prism();

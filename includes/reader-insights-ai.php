@@ -213,8 +213,7 @@ function intelligent_code_assistant_execute_reader_insights_ability( array $args
 
 	$analytics_json = wp_json_encode( $summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
 
-	$prompt = <<<PROMPT
-You are an editorial assistant helping an author improve a technical tutorial.
+	$prompt = "You are an editorial assistant helping an author improve a technical tutorial.
 
 Article: {$title}
 
@@ -225,7 +224,7 @@ Interpretation rules:
 - Repeated line explanations or questions may signal friction, but do not prove confusion.
 - Completion actions are not a completion rate.
 - Knowledge-check attempts are interactions, not unique people.
-- Separate facts from hypotheses and use cautious language such as "may", "could", and "suggests".
+- Separate facts from hypotheses and use cautious language such as \"may\", \"could\", and \"suggests\".
 - Recommend editorial changes for a human author to consider; do not automatically rewrite content.
 
 Analytics:
@@ -233,12 +232,11 @@ Analytics:
 
 Return ONLY valid JSON. Do not use markdown fences or introductory text. Use exactly this shape:
 {
-  "summary": "Concise editorial interpretation grounded in the analytics.",
-  "frictionPoints": ["Potential friction point supported by evidence"],
-  "recommendations": ["Specific editorial action the author could consider"],
-  "suggestedFaqs": ["Potential question to address in the article or FAQ"]
-}
-PROMPT;
+  \"summary\": \"Concise editorial interpretation grounded in the analytics.\",
+  \"frictionPoints\": [\"Potential friction point supported by evidence\"],
+  \"recommendations\": [\"Specific editorial action the author could consider\"],
+  \"suggestedFaqs\": [\"Potential question to address in the article or FAQ\"]
+}";
 
 	try {
 		$response = wp_ai_client_prompt( $prompt )->generate_text();

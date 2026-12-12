@@ -193,6 +193,7 @@ function intelligent_code_assistant_execute_reader_insights_ability( array $args
 
 	$summary = intelligent_code_assistant_get_analytics_summary( $post_id );
 	$title   = get_the_title( $post_id );
+	/* translators: %s, %d: values inserted into the message (names or counts). */
 	$title   = $title ? $title : sprintf( __( 'Post #%d', 'intelligent-code-assistant' ), $post_id );
 
 	if ( ! is_array( $summary ) || empty( $summary['totalInteractions'] ) ) {

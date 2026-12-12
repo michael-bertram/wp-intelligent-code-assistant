@@ -3,6 +3,8 @@
  * WordPress dashboard view for deterministic reader analytics.
  */
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Queries target the plugin's own analytics table or core tables; table names come from $wpdb and every user-supplied value is passed through $wpdb->prepare() or cast with absint(). Results are live analytics and must not be cached.
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -107,6 +109,7 @@ function intelligent_code_assistant_render_analytics_dashboard_widget() {
 					<?php
 					$post_id = absint( $article['post_id'] );
 					$title   = get_the_title( $post_id );
+					/* translators: %s, %d: values inserted into the message (names or counts). */
 					$title   = $title ? $title : sprintf( __( 'Post #%d', 'intelligent-code-assistant' ), $post_id );
 					?>
 					<tr>

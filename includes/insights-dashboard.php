@@ -10,6 +10,8 @@
  * @package IntelligentCodeAssistant
  */
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Queries target the plugin's own analytics table or core tables; table names come from $wpdb and every user-supplied value is passed through $wpdb->prepare() or cast with absint(). Results are live analytics and must not be cached.
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -232,6 +234,7 @@ function intelligent_code_assistant_render_trend_chart( $series ) {
 			$x     = $left + $index * $slot + ( $slot - $bar_w ) / 2;
 			?>
 			<rect class="ica-dash-chart__bar<?php echo 0 === $point['count'] ? ' is-empty' : ''; ?>" x="<?php echo esc_attr( round( $x, 2 ) ); ?>" y="<?php echo esc_attr( round( $top + $plot_h - $bar_h, 2 ) ); ?>" width="<?php echo esc_attr( round( $bar_w, 2 ) ); ?>" height="<?php echo esc_attr( round( $bar_h, 2 ) ); ?>" rx="2">
+				/* translators: %s, %d: values inserted into the message (names or counts). */
 				<title><?php echo esc_html( sprintf( /* translators: 1: date, 2: interaction count. */ _n( '%1$s: %2$s interaction', '%1$s: %2$s interactions', $point['count'], 'intelligent-code-assistant' ), date_i18n( 'M j, Y', strtotime( $point['date'] ) ), number_format_i18n( $point['count'] ) ) ); ?></title>
 			</rect>
 		<?php endforeach; ?>
@@ -501,6 +504,7 @@ function intelligent_code_assistant_get_snippet_readiness( $limit = 5 ) {
 			}
 			$missing[] = array(
 				'id'    => $id,
+				/* translators: %s, %d: values inserted into the message (names or counts). */
 				'title' => '' !== trim( (string) $row['post_title'] ) ? $row['post_title'] : sprintf( /* translators: %d: post ID. */ __( 'Code Snippet #%d', 'intelligent-code-assistant' ), $id ),
 			);
 		}

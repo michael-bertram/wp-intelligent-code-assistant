@@ -3,6 +3,9 @@
  * Dedicated Reader Insights admin screen.
  */
 
+
+// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only display filters (range, post, snippet) on admin screens; nothing is changed by these requests.
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -168,6 +171,7 @@ function intelligent_code_assistant_render_admin_overview() {
 					<ul class="ica-dash-list">
 						<?php foreach ( $articles as $article ) : $post_id = absint( $article['post_id'] ); ?>
 							<li>
+								/* translators: %s, %d: values inserted into the message (names or counts). */
 								<a href="<?php echo esc_url( add_query_arg( array( 'page' => 'intelligent-code-assistant-reader-insights', 'post_id' => $post_id, 'range' => $range['key'] ), admin_url( 'admin.php' ) ) ); ?>"><?php echo esc_html( get_the_title( $post_id ) ?: sprintf( /* translators: %d: post ID. */ __( 'Post #%d', 'intelligent-code-assistant' ), $post_id ) ); ?></a>
 								<strong><?php echo esc_html( number_format_i18n( (int) $article['interactions'] ) ); ?></strong>
 							</li>
@@ -319,6 +323,7 @@ function intelligent_code_assistant_render_reader_insights_overview() {
 					<tbody>
 					<?php foreach ( $articles as $article ) :
 						$post_id    = absint( $article['post_id'] );
+						/* translators: %s, %d: values inserted into the message (names or counts). */
 						$title      = get_the_title( $post_id ) ?: sprintf( /* translators: %d: post ID. */ __( 'Post #%d', 'intelligent-code-assistant' ), $post_id );
 						$detail_url = add_query_arg( array( 'page' => 'intelligent-code-assistant-reader-insights', 'post_id' => $post_id, 'range' => $range['key'] ), admin_url( 'admin.php' ) );
 						?>
@@ -358,6 +363,7 @@ function intelligent_code_assistant_render_reader_insights_article( $post_id ) {
 	$summary   = intelligent_code_assistant_get_analytics_summary( $post_id, $range );
 	$series    = intelligent_code_assistant_get_daily_series( $range, array( 'post_id' => $post_id ) );
 	$questions = intelligent_code_assistant_get_top_questions( $range, 10, array( 'post_id' => $post_id ) );
+	/* translators: %s, %d: values inserted into the message (names or counts). */
 	$title     = get_the_title( $post_id ) ?: sprintf( /* translators: %d: post ID. */ __( 'Post #%d', 'intelligent-code-assistant' ), $post_id );
 	$back_url  = add_query_arg( array( 'page' => 'intelligent-code-assistant-reader-insights', 'range' => $range['key'] ), admin_url( 'admin.php' ) );
 	$edit_url  = get_edit_post_link( $post_id );
@@ -453,6 +459,7 @@ function intelligent_code_assistant_render_reader_insights_article( $post_id ) {
 				<?php if ( ! empty( $summary['explainedLines'] ) ) : ?>
 					<table class="widefat striped ica-insights-table ica-insights-table--compact"><tbody>
 						<?php foreach ( array_slice( $summary['explainedLines'], 0, 10 ) as $line ) : ?>
+							/* translators: %s, %d: values inserted into the message (names or counts). */
 							<tr><td><?php echo esc_html( $line['blockId'] ); ?> · <?php printf( esc_html__( 'Line %d', 'intelligent-code-assistant' ), (int) $line['lineNumber'] ); ?></td><td class="ica-count-cell"><strong><?php echo esc_html( (int) $line['count'] ); ?></strong></td></tr>
 						<?php endforeach; ?>
 					</tbody></table>

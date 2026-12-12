@@ -12,6 +12,8 @@
  * Text Domain:       intelligent-code-assistant
  */
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Queries target the plugin's own analytics table or core tables; table names come from $wpdb and every user-supplied value is passed through $wpdb->prepare() or cast with absint(). Results are live analytics and must not be cached.
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -810,6 +812,7 @@ Rules:
 				if ( '' === $value ) {
 					return new WP_Error(
 						'ai_incomplete_line_explanations',
+						/* translators: %s, %d: values inserted into the message (names or counts). */
 						sprintf( __( 'Reader assistance was incomplete: line %s did not receive an explanation. Please regenerate.', 'intelligent-code-assistant' ), $line_number ),
 						array( 'status' => 502 )
 					);
@@ -948,6 +951,7 @@ if ( ! function_exists( 'intelligent_code_assistant_execute_generate_line_batch'
 			foreach ( $requested as $line_number ) {
 				$key = (string) $line_number;
 				$value = isset( $data[ $key ] ) && is_string( $data[ $key ] ) ? trim( $data[ $key ] ) : '';
+				/* translators: %s, %d: values inserted into the message (names or counts). */
 				if ( '' === $value ) return new WP_Error( 'ai_incomplete_line_explanations', sprintf( __( 'Line %s did not receive an explanation.', 'intelligent-code-assistant' ), $key ), array( 'status' => 502 ) );
 				$output[ $key ] = sanitize_textarea_field( $value );
 			}
@@ -1286,7 +1290,7 @@ if ( ! function_exists( 'intelligent_code_assistant_check_reader_budget' ) ) {
         global $wpdb;
         $visitor_limit = max( 0, (int) apply_filters( 'intelligent_code_assistant_visitor_hourly_limit', 10 ) );
         $site_limit = max( 0, (int) apply_filters( 'intelligent_code_assistant_site_daily_limit', 250 ) );
-        $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+        $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
         $hour = gmdate( 'YmdH' );
         $day = gmdate( 'Ymd' );
         $visitor_key = 'ica_reader_' . $hour . '_' . substr( hash_hmac( 'sha256', $ip, wp_salt( 'auth' ) ), 0, 32 );

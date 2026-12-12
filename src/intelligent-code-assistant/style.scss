@@ -1,8 +1,8 @@
 /* ==========================================================================
    1. MAIN BLOCK CONTAINERS (SHARED CONFIGURATION)
    ========================================================================== */
-.wp-block-wpe-intelligent-code-assistant-editor,
-.wp-block-wpe-intelligent-code-assistant {
+.wp-block-ica-intelligent-code-assistant-editor,
+.wp-block-ica-intelligent-code-assistant {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     font-size: 16px; 
     display: flex;
@@ -126,8 +126,8 @@
     }
 }
 
-.wp-block-wpe-intelligent-code-assistant-editor,
-.wp-block-wpe-intelligent-code-assistant {
+.wp-block-ica-intelligent-code-assistant-editor,
+.wp-block-ica-intelligent-code-assistant {
     button:not(:disabled) { cursor: pointer; }
     button:disabled,
     button[disabled] { cursor: wait; }
@@ -240,8 +240,8 @@ a:focus { outline: none; }
     overflow: visible;
 }
 
-.wp-block-wpe-intelligent-code-assistant-editor .editor-inner-blocks-wrapper,
-.wp-block-wpe-intelligent-code-assistant .editor-inner-blocks-wrapper {
+.wp-block-ica-intelligent-code-assistant-editor .editor-inner-blocks-wrapper,
+.wp-block-ica-intelligent-code-assistant .editor-inner-blocks-wrapper {
     height: 0;
     opacity: 0;
     overflow: hidden;
@@ -376,7 +376,7 @@ a:focus { outline: none; }
 }
 
 @keyframes popIn { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-@keyframes wpe-spin { to { transform: rotate(360deg); } }
+@keyframes ica-spin { to { transform: rotate(360deg); } }
 
 /* ==========================================================================
    EXPLANATION DRAWER, CLOSE BUTTON & SPINNER STYLES
@@ -505,8 +505,8 @@ a:focus { outline: none; }
 
 /* The saved Code Content block is plain text. Preserve its newlines in both
    the editor preview and any standalone rendering of that source block. */
-.wp-block-wpe-code-content,
-.wp-block-wpe-code-content > * {
+.wp-block-ica-code-content,
+.wp-block-ica-code-content > * {
     white-space: pre !important;
     overflow-wrap: normal !important;
     word-break: normal !important;
@@ -533,14 +533,14 @@ a:focus { outline: none; }
 	&:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
 	&.is-selected { background: rgba(37, 99, 235, 0.16) !important; background-color: rgba(37, 99, 235, 0.16) !important; border-left-color: #2563eb !important; }
 }
-.wp-block-wpe-intelligent-code-assistant-editor.dark-theme .panel-content .code-lines .code-line,
-.wp-block-wpe-intelligent-code-assistant.dark-theme .panel-content .code-lines .code-line {
+.wp-block-ica-intelligent-code-assistant-editor.dark-theme .panel-content .code-lines .code-line,
+.wp-block-ica-intelligent-code-assistant.dark-theme .panel-content .code-lines .code-line {
 	&:hover { background: rgba(96, 165, 250, 0.10) !important; background-color: rgba(96, 165, 250, 0.10) !important; }
 	&:focus-visible { outline-color: #60a5fa; }
 	&.is-selected { background: rgba(96, 165, 250, 0.18) !important; background-color: rgba(96, 165, 250, 0.18) !important; border-left-color: #60a5fa !important; }
 }
-.wp-block-wpe-intelligent-code-assistant-editor,
-.wp-block-wpe-intelligent-code-assistant {
+.wp-block-ica-intelligent-code-assistant-editor,
+.wp-block-ica-intelligent-code-assistant {
 	button,
 	[role="button"],
 	.code-line { cursor: pointer !important; }
@@ -699,7 +699,7 @@ a:focus { outline: none; }
 	display: none !important;
 }
 
-.wpe-floating-ai-assistant {
+.ica-floating-ai-assistant {
 	position: fixed !important;
 	right: 24px !important;
 	bottom: 24px !important;
@@ -725,7 +725,7 @@ a:focus { outline: none; }
 	> span[aria-hidden="true"] {
 		display: inline-block;
 		transform-origin: center;
-		animation: wpe-assistant-icon-twinkle 2.8s ease-in-out infinite;
+		animation: ica-assistant-icon-twinkle 2.8s ease-in-out infinite;
 	}
 
 	&.has-active-context {
@@ -754,14 +754,14 @@ a:focus { outline: none; }
 	}
 }
 
-@keyframes wpe-assistant-icon-twinkle {
+@keyframes ica-assistant-icon-twinkle {
 	0%, 58%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
 	68% { transform: rotate(14deg) scale(1.18); opacity: 0.78; }
 	78% { transform: rotate(-8deg) scale(1.08); opacity: 1; }
 	88% { transform: rotate(0deg) scale(1); opacity: 1; }
 }
 
-.wpe-floating-ai-assistant[hidden] {
+.ica-floating-ai-assistant[hidden] {
 	display: none !important;
 }
 
@@ -820,7 +820,7 @@ a:focus { outline: none; }
 }
 
 @media (max-width: 600px) {
-	.wpe-floating-ai-assistant {
+	.ica-floating-ai-assistant {
 		right: 16px !important;
 		bottom: 16px !important;
 	}
@@ -845,7 +845,7 @@ a:focus { outline: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.wpe-floating-ai-assistant > span[aria-hidden="true"],
+	.ica-floating-ai-assistant > span[aria-hidden="true"],
 	[data-ai-assistant-enabled="true"].is-ai-assistant-visible-highlight,
 	[data-ai-assistant-enabled="true"][data-ai-assistant-active="true"] .ai-assistant-drawer {
 		animation: none !important;
@@ -1122,11 +1122,11 @@ a:focus { outline: none; }
 		border: 2px solid var(--ica-border);
 		border-top-color: var(--ica-a);
 		border-radius: 50%;
-		animation: wpe-assistant-spin 0.8s linear infinite;
+		animation: ica-assistant-spin 0.8s linear infinite;
 	}
 }
 
-@keyframes wpe-assistant-spin { to { transform: rotate(360deg); } }
+@keyframes ica-assistant-spin { to { transform: rotate(360deg); } }
 
 .ask-code-suggestion-list {
 	display: flex;
@@ -1186,7 +1186,7 @@ a:focus { outline: none; }
 }
 
 /* Dim everything but the focused block while the assistant is open. */
-.wpe-ai-spotlight {
+.ica-ai-spotlight {
 	position: fixed;
 	z-index: 99990;
 	box-sizing: border-box;
@@ -1194,15 +1194,15 @@ a:focus { outline: none; }
 	box-shadow: 0 0 0 100vmax rgba(8, 15, 30, 0.58);
 	outline: 2px solid color-mix(in srgb, var(--ica-accent, #2563eb) 70%, transparent);
 	pointer-events: none;
-	animation: wpe-assistant-fade-in 0.25s ease-out;
+	animation: ica-assistant-fade-in 0.25s ease-out;
 
 	&[hidden] { display: none !important; }
 }
 
-@keyframes wpe-assistant-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ica-assistant-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-	.wpe-ai-spotlight,
+	.ica-ai-spotlight,
 	[data-ai-assistant-enabled="true"][data-ai-assistant-active="true"] .ai-assistant-drawer,
 	.ask-code-suggestions-loading::before { animation: none !important; }
 

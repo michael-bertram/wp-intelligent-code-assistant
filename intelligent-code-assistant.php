@@ -1,8 +1,13 @@
 <?php
 /**
- * Plugin Name:       WP Intelligent Code Assistant
+ * Plugin Name:       Intelligent Code Assistant
  * Description:       An interactive code block with inline AI assistance for technical articles, powered by the WordPress AI Client, Abilities API and Interactivity API.
- * Version:           2.0.0
+ * Version:           2.1.0
+ * Requires at least: 7.0
+ * Requires PHP:      7.4
+ * Author:            Michael Bertram
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Update URI:        https://github.com/michael-bertram/wp-intelligent-code-assistant
  * Text Domain:       intelligent-code-assistant
  */
@@ -11,7 +16,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/includes/github-updater.php';
+// If a second copy of this plugin is installed under a different folder name
+// (for example a downloaded build next to the GitHub-updated one), load only the
+// first so activating both cannot cause a fatal "cannot redeclare" error.
+if ( defined( 'INTELLIGENT_CODE_ASSISTANT_LOADED' ) ) {
+	return;
+}
+define( 'INTELLIGENT_CODE_ASSISTANT_LOADED', true );
+
+// The GitHub updater is only present in GitHub-distributed builds. The
+// WordPress.org build omits this file (and the Update URI header) because
+// WordPress.org delivers updates itself. See bin/build-wporg.sh.
+if ( file_exists( __DIR__ . '/includes/github-updater.php' ) ) {
+	require_once __DIR__ . '/includes/github-updater.php';
+}
 
 /** Register custom block types from the build directory metadata. */
 function intelligent_code_assistant_register_blocks() {
@@ -24,14 +42,33 @@ add_action( 'init', 'intelligent_code_assistant_register_blocks' );
 /**
  * Register Prism.js (syntax highlighting) without enqueueing it.
  *
- * Prism is only enqueued by the block's render template, so pages without an
- * Intelligent Code block load no third-party assets. The previous
- * canvas-confetti script was never called by the plugin and has been removed.
+ * Uses the copy in assets/vendor/prism/ when present (see
+ * bin/vendor-prism.sh). Otherwise falls back to cdnjs, which GitHub-distributed
+ * builds may use but the WordPress.org build must not: that build refuses to
+ * package without the local copy.
  */
 function intelligent_code_assistant_register_prism_assets() {
+	$local_dir = plugin_dir_path( __FILE__ ) . 'assets/vendor/prism/';
+	$local_url = plugin_dir_url( __FILE__ ) . 'assets/vendor/prism/';
+
+	if ( file_exists( $local_dir . 'prism.js' ) && file_exists( $local_dir . 'prism-autoloader.min.js' ) ) {
+		wp_register_script( 'prism-js', $local_url . 'prism.js', array(), '1.29.0', true );
+		wp_register_script( 'prism-autoloader', $local_url . 'prism-autoloader.min.js', array( 'prism-js' ), '1.29.0', true );
+		// Language files are loaded on demand from the bundled components folder.
+		wp_add_inline_script(
+			'prism-autoloader',
+			'if(window.Prism&&Prism.plugins&&Prism.plugins.autoloader){Prism.plugins.autoloader.languages_path=' . wp_json_encode( $local_url . 'components/' ) . ';}',
+			'after'
+		);
+		wp_register_style( 'prism-theme', $local_url . 'prism-tomorrow.min.css', array(), '1.29.0' );
+		return;
+	}
+
+	// ica-cdn-fallback:start (removed from the WordPress.org build by bin/build-wporg.sh)
 	wp_register_script( 'prism-js', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js', array(), '1.29.0', true );
 	wp_register_script( 'prism-autoloader', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js', array( 'prism-js' ), '1.29.0', true );
 	wp_register_style( 'prism-theme', 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css', array(), '1.29.0' );
+	// ica-cdn-fallback:end
 }
 add_action( 'wp_enqueue_scripts', 'intelligent_code_assistant_register_prism_assets' );
 
@@ -1208,7 +1245,7 @@ if ( ! function_exists( 'intelligent_code_assistant_resolve_public_code' ) ) {
         };
         $find = static function( $blocks ) use ( &$find, $normalize, $code_example_id, $supplied_code ) {
             foreach ( $blocks as $block ) {
-                if ( 'wpe/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
+                if ( 'ica/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
                     $attrs = $block['attrs'] ?? array();
                     if ( absint( $attrs['codeExampleId'] ?? 0 ) !== absint( $code_example_id ) ) continue;
                     $source = $block;
@@ -1216,7 +1253,7 @@ if ( ! function_exists( 'intelligent_code_assistant_resolve_public_code' ) ) {
                         $canonical = get_post( absint( $code_example_id ) );
                         if ( ! $canonical || 'code_snippet' !== $canonical->post_type || 'publish' !== $canonical->post_status ) continue;
                         foreach ( parse_blocks( $canonical->post_content ) as $candidate ) {
-                            if ( 'wpe/intelligent-code-assistant' === ( $candidate['blockName'] ?? '' ) ) {
+                            if ( 'ica/intelligent-code-assistant' === ( $candidate['blockName'] ?? '' ) ) {
                                 $source = $candidate;
                                 break;
                             }
@@ -1225,7 +1262,7 @@ if ( ! function_exists( 'intelligent_code_assistant_resolve_public_code' ) ) {
                     $parts = array( $source );
                     while ( $parts ) {
                         $part = array_shift( $parts );
-                        if ( 'wpe/code-content' === ( $part['blockName'] ?? '' ) ) {
+                        if ( 'ica/code-content' === ( $part['blockName'] ?? '' ) ) {
                             $attrs = $part['attrs'] ?? array();
                             $code = $attrs['code'] ?? $attrs['content'] ?? ( $part['innerHTML'] ?? '' );
                             if ( '' !== $normalize( $code ) && hash_equals( $normalize( $code ), $normalize( $supplied_code ) ) ) return $code;
@@ -1302,9 +1339,10 @@ if ( ! function_exists( 'intelligent_code_assistant_with_connector_access' ) ) {
 		 * Filter whether reader questions may use the WP Engine AI Connector
 		 * when the visitor is not a logged-in editor.
 		 *
-		 * @param bool $authorize Whether to authorize the request. Default true.
+		 * @param bool $authorize Whether to authorize the request. Defaults to the
+		 * "Visitor AI" setting (on for sites that existed before the setting, off for new installs).
 		 */
-		if ( ! apply_filters( 'intelligent_code_assistant_authorize_reader_ai_requests', true ) ) {
+		if ( ! ( function_exists( 'intelligent_code_assistant_visitor_ai_enabled' ) ? intelligent_code_assistant_visitor_ai_enabled() : (bool) apply_filters( 'intelligent_code_assistant_authorize_reader_ai_requests', true ) ) ) {
 			return $callback();
 		}
 
@@ -1838,27 +1876,15 @@ require_once __DIR__ . '/includes/reader-insights-assets.php';
 require_once __DIR__ . '/includes/analytics-summary.php';
 require_once __DIR__ . '/includes/posts-list-column.php';
 require_once __DIR__ . '/includes/suggested-questions.php';
+require_once __DIR__ . '/includes/settings-privacy.php';
+require_once __DIR__ . '/includes/namespace-migration.php';
 
 
-/**
- * Add the post-level reader-assistance workspace to the block editor.
- * It tracks completion across reusable Code Snippets referenced by the post
- * and can generate/persist assistance for all incomplete snippets in sequence.
+/*
+ * The legacy "Code Assistance" sidebar (assets/post-assistance.js) was removed:
+ * the article workspace and toolbar button built from src/ already provide
+ * Generate all and completion tracking, and showing both duplicated the UI.
  */
-add_action( 'enqueue_block_editor_assets', function () {
-	$asset_path = __DIR__ . '/assets/post-assistance.js';
-	if ( ! file_exists( $asset_path ) ) {
-		return;
-	}
-
-	wp_enqueue_script(
-		'ica-post-assistance',
-		plugins_url( 'assets/post-assistance.js', __FILE__ ),
-		array( 'wp-plugins', 'wp-edit-post', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-api-fetch', 'wp-blocks', 'wp-i18n' ),
-		(string) filemtime( $asset_path ),
-		true
-	);
-} );
 
 
 /**
@@ -1930,7 +1956,7 @@ add_action( 'rest_api_init', function () {
 				$code_hash = sanitize_text_field( (string) $request->get_param( 'generatedAssistanceCodeHash' ) );
 				$update_block = function ( &$items ) use ( &$update_block, &$updated, $explanation, $line_explanations, $knowledge_check, $code_hash ) {
 					foreach ( $items as &$block ) {
-						if ( 'wpe/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
+						if ( 'ica/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
 							$block['attrs'] = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
 							$block['attrs']['generatedExplanation'] = $explanation;
 							$block['attrs']['generatedLineExplanations'] = $line_explanations;
@@ -1975,3 +2001,11 @@ add_action( 'rest_api_init', function () {
 		)
 	);
 } );
+
+/** Stop the analytics clean-up when the plugin is deactivated. */
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		wp_clear_scheduled_hook( 'intelligent_code_assistant_prune_analytics' );
+	}
+);

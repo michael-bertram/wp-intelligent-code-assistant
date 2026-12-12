@@ -14,6 +14,7 @@ import {
   ANALYTICS_EVENTS,
   recordAnalyticsEvent,
 } from './analytics';
+import { pluginRestUrl } from './rest-url';
 
 const STORAGE_KEY = 'wpe_tasks';
 const PREFS_KEY = 'wpe_assistant_prefs';
@@ -186,7 +187,7 @@ function* askCodeQuestion(context, question, source = 'typed') {
   }
 }
 
-const { state } = store('wpe', {
+const { state } = store('ica', {
   state: {
     currentlyOpenId: null,
     registeredIds: [],
@@ -409,7 +410,7 @@ const { state } = store('wpe', {
 
       try {
         yield fetch(
-          '/wp-json/intelligent-code-assistant/v1/toggle-complete',
+          pluginRestUrl('toggle-complete'),
           {
             method: 'POST',
             headers: {

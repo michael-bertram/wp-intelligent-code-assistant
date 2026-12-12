@@ -40,7 +40,7 @@ if ( ! function_exists( 'intelligent_code_assistant_github_update' ) ) {
 					'timeout' => 10,
 					'headers' => array(
 						'Accept'     => 'application/vnd.github+json',
-						'User-Agent' => 'WP Intelligent Code Assistant/' . $plugin_data['Version'],
+						'User-Agent' => 'Intelligent Code Assistant/' . $plugin_data['Version'],
 					),
 				)
 			);

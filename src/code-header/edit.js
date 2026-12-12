@@ -112,7 +112,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
         const directParentId = parents.length ? parents[parents.length - 1] : null;
         const parentAttributes = directParentId ? getBlockAttributes(directParentId) : null;
         const parentBlock = directParentId ? getBlock(directParentId) : null;
-        const codeBlock = parentBlock?.innerBlocks?.find((block) => block.name === 'wpe/code-content');
+        const codeBlock = parentBlock?.innerBlocks?.find((block) => block.name === 'ica/code-content');
         const rawCode = codeBlock?.attributes?.code || codeBlock?.attributes?.content || codeBlock?.attributes?.value || '';
 
         return {

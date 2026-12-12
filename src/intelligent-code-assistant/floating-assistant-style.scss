@@ -2,7 +2,7 @@
 	display: none !important;
 }
 
-.wpe-floating-ai-assistant {
+.ica-floating-ai-assistant {
 	position: fixed !important;
 	right: 24px !important;
 	bottom: 24px !important;
@@ -28,7 +28,7 @@
 	> span[aria-hidden="true"] {
 		display: inline-block;
 		transform-origin: center;
-		animation: wpe-assistant-icon-twinkle 2.8s ease-in-out infinite;
+		animation: ica-assistant-icon-twinkle 2.8s ease-in-out infinite;
 	}
 
 	&.has-active-context {
@@ -57,14 +57,14 @@
 	}
 }
 
-@keyframes wpe-assistant-icon-twinkle {
+@keyframes ica-assistant-icon-twinkle {
 	0%, 58%, 100% { transform: rotate(0deg) scale(1); opacity: 1; }
 	68% { transform: rotate(14deg) scale(1.18); opacity: 0.78; }
 	78% { transform: rotate(-8deg) scale(1.08); opacity: 1; }
 	88% { transform: rotate(0deg) scale(1); opacity: 1; }
 }
 
-.wpe-floating-ai-assistant[hidden] {
+.ica-floating-ai-assistant[hidden] {
 	display: none !important;
 }
 
@@ -90,7 +90,7 @@
 }
 
 @media (max-width: 600px) {
-	.wpe-floating-ai-assistant {
+	.ica-floating-ai-assistant {
 		right: 16px !important;
 		bottom: 16px !important;
 	}
@@ -105,7 +105,7 @@
 
 
 @media (prefers-reduced-motion: reduce) {
-	.wpe-floating-ai-assistant > span[aria-hidden="true"],
+	.ica-floating-ai-assistant > span[aria-hidden="true"],
 	[data-ai-assistant-enabled="true"].is-ai-assistant-visible-highlight {
 		animation: none !important;
 		transition-duration: 0.001ms !important;

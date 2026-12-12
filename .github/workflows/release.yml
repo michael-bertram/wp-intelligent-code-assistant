@@ -29,6 +29,8 @@ jobs:
           status=0
           [ "$header_version" = "$tag_version" ] || { echo "::error::Plugin header Version ($header_version) does not match tag ($tag_version)"; status=1; }
           [ "$package_version" = "$tag_version" ] || { echo "::error::package.json version ($package_version) does not match tag ($tag_version)"; status=1; }
+          block_version="$(node -p "require('./src/intelligent-code-assistant/block.json').version")"
+          [ "$block_version" = "$tag_version" ] || { echo "::error::block.json version ($block_version) does not match tag ($tag_version)"; status=1; }
           [ "$stable_tag" = "$tag_version" ] || { echo "::error::readme.txt Stable tag ($stable_tag) does not match tag ($tag_version)"; status=1; }
           exit $status
 

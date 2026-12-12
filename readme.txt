@@ -4,7 +4,7 @@ Tags:              code, artificial intelligence, interactivity, developer tools
 Requires at least: 7.0
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        2.1.0
+Stable tag:        2.1.1
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,9 @@ Ask about this code and suggested questions send a request to your AI provider e
 Reader Insights surfaces interaction counts, commonly explained lines, repeated questions, knowledge-check activity, article context, and aggregated Code Example analytics.
 
 == Changelog ==
+
+= 2.1.1 =
+* Fixed block styles being cached from the previous release: the block stylesheet version is now tied to the plugin version, so sites no longer show collapsed-code and editor layout problems after updating.
 
 = 2.1.0 =
 * New Settings screen: turn visitor AI and reader analytics on or off, and delete old analytics automatically. New installs start with both off; existing sites keep working as before.

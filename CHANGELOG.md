@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1
+
+- Fixed block styles being cached from the previous release (the block stylesheet was served with a fixed version number), which left code blocks uncollapsed on the front end and misaligned in the editor after updating. The block version now matches the plugin version.
+
 ## 2.1.0
 
 - Added a Settings screen (Intelligent Code > Settings): turn visitor AI ("Ask about this code" and suggested questions) and reader analytics on or off, and delete analytics older than a chosen number of days. New installs start with both off; existing sites keep their current behaviour. When visitor AI is off, the Ask option is hidden from visitors and the endpoints refuse them; editors are unaffected.

@@ -16,6 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// If a second copy of this plugin is installed under a different folder name
+// (for example a downloaded build next to the GitHub-updated one), load only the
+// first so activating both cannot cause a fatal "cannot redeclare" error.
+if ( defined( 'INTELLIGENT_CODE_ASSISTANT_LOADED' ) ) {
+	return;
+}
+define( 'INTELLIGENT_CODE_ASSISTANT_LOADED', true );
+
 // The GitHub updater is only present in GitHub-distributed builds. The
 // WordPress.org build omits this file (and the Update URI header) because
 // WordPress.org delivers updates itself. See bin/build-wporg.sh.

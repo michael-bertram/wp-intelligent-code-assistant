@@ -1,10 +1,10 @@
 {
   "apiVersion": 3,
-  "name": "wpe/code-header",
+  "name": "ica/code-header",
   "title": "Code Header",
   "category": "widgets",
   "icon": "heading",
-  "parent": ["wpe/intelligent-code-assistant"],
+  "parent": ["ica/intelligent-code-assistant"],
   "supports": {
     "html": false
   },
@@ -12,7 +12,7 @@
   "content": {
     "type": "string",
     "source": "html",
-    "selector": "div.wp-block-wpe-code-header"
+    "selector": "div.wp-block-ica-code-header"
   }
 },
   "editorScript": "file:./index.js",

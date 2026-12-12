@@ -114,9 +114,9 @@ export default function CanonicalCodeExampleEditor({ codeExampleId }) {
                 settings={{
                     templateLock: 'all',
                     allowedBlockTypes: [
-                        'wpe/intelligent-code-assistant',
-                        'wpe/code-header',
-                        'wpe/code-content',
+                        'ica/intelligent-code-assistant',
+                        'ica/code-header',
+                        'ica/code-content',
                     ],
                 }}
             >

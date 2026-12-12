@@ -1,6 +1,6 @@
-# WP Intelligent Code Assistant
+# Intelligent Code Assistant
 
-WP Intelligent Code Assistant is an experimental WordPress plugin that turns technical code examples into contextual, AI-assisted learning experiences and turns reader interactions into useful editorial signals.
+Intelligent Code Assistant is an experimental WordPress plugin that turns technical code examples into contextual, AI-assisted learning experiences and turns reader interactions into useful editorial signals.
 
 The project explores a WordPress-native approach to AI integration: WordPress owns the content, context, capabilities and deterministic data, while the configured AI connection is used for generation and interpretation. Readers can get help without leaving the tutorial or manually recreating its context in an external AI tool.
 
@@ -128,6 +128,11 @@ npm start
 ```
 
 Production assets in `build/` are intentionally tracked. Rebuild and commit them whenever source assets change.
+
+## Releases
+
+- **GitHub release** (`npm run release`): includes the GitHub updater.
+- **WordPress.org build**: run `bin/vendor-prism.sh` once (needs network), commit `assets/vendor/prism/`, then `bin/build-wporg.sh`. The result is `intelligent-code-assistant-wporg.zip` without the updater, the `Update URI` header or any CDN URL.
 
 ## Project status
 

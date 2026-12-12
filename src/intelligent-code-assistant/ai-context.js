@@ -1,3 +1,4 @@
+import { pluginRestUrl } from './rest-url';
 /**
  * Find the code block currently being used by the assistant.
  *
@@ -181,7 +182,7 @@ export function buildAIContext(context, extras = {}) {
  */
 export async function requestAICapability(capability, payload) {
   const response = await fetch(
-    `/wp-json/intelligent-code-assistant/v1/${capability}`,
+    pluginRestUrl(capability),
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

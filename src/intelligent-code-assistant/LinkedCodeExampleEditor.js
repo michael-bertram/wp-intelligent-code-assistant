@@ -81,7 +81,7 @@ export default function LinkedCodeExampleEditor({ codeExampleId }) {
 
     if (!blocks) return <Spinner />;
 
-    const canonicalBlock = blocks.find((block) => block.name === 'wpe/intelligent-code-assistant') || blocks[0];
+    const canonicalBlock = blocks.find((block) => block.name === 'ica/intelligent-code-assistant') || blocks[0];
     const rootClientId = canonicalBlock?.clientId || '';
 
     return (

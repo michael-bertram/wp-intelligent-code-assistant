@@ -2,7 +2,7 @@ import wordpress from '@wordpress/eslint-plugin';
 
 export default [
 	{
-		ignores: [ 'build/**' ],
+		ignores: [ 'build/**', 'assets/vendor/**' ],
 	},
 	...wordpress.configs.recommended,
 	{

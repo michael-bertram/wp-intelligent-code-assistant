@@ -1,7 +1,7 @@
 /* Unified AI Assistant styles bundled as frontend block styles. */
 
-.wp-block-wpe-intelligent-code-assistant-editor,
-.wp-block-wpe-intelligent-code-assistant {
+.wp-block-ica-intelligent-code-assistant-editor,
+.wp-block-ica-intelligent-code-assistant {
 	.ai-assistant-drawer {
 		.ai-assistant-view > .code-footer-actions {
 			display: grid !important;
@@ -140,8 +140,8 @@
 }
 
 @media (max-width: 640px) {
-	.wp-block-wpe-intelligent-code-assistant-editor,
-	.wp-block-wpe-intelligent-code-assistant {
+	.wp-block-ica-intelligent-code-assistant-editor,
+	.wp-block-ica-intelligent-code-assistant {
 		.ai-assistant-drawer .ai-assistant-view > .code-footer-actions {
 			grid-template-columns: 1fr !important;
 		}
@@ -150,8 +150,8 @@
 
 
 /* Final interaction polish: personality on the reader assistant, never at the expense of accessibility. */
-.wp-block-wpe-intelligent-code-assistant-editor,
-.wp-block-wpe-intelligent-code-assistant {
+.wp-block-ica-intelligent-code-assistant-editor,
+.wp-block-ica-intelligent-code-assistant {
 	.ai-assistant-button,
 	.ai-assistant-drawer .ai-assistant-view > .code-footer-actions > button {
 		transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease, color .18s ease;
@@ -232,8 +232,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.wp-block-wpe-intelligent-code-assistant-editor,
-	.wp-block-wpe-intelligent-code-assistant {
+	.wp-block-ica-intelligent-code-assistant-editor,
+	.wp-block-ica-intelligent-code-assistant {
 		.ai-assistant-drawer,
 		.ai-assistant-trigger,
 		.ai-assistant-button,

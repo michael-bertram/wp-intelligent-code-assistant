@@ -123,7 +123,7 @@
 /* ==========================================================================
    BACKEND EDITOR PANEL EXCLUSIVE SEAMLESS LAYOUTS
    ========================================================================== */
-.wp-block-wpe-intelligent-code-assistant-editor {
+.wp-block-ica-intelligent-code-assistant-editor {
     .plain-code-editor,
     .plain-code-editor textarea,
     .code-content-editor__textarea {
@@ -299,8 +299,8 @@
             color: #4b5563 !important;
         }
 
-        .wp-block-wpe-code-header,
-        .wp-block-wpe-code-content,
+        .wp-block-ica-code-header,
+        .wp-block-ica-code-content,
         .block-editor-rich-text__editable,
         pre, code, div, p {
             background: transparent !important;
@@ -346,8 +346,8 @@
    PRISM SYNTAX COLORING & LINE HIGHLIGHTING STYLES
    ========================================================================== */
 
-.wp-block-wpe-intelligent-code-assistant-editor .line-numbers-gutter,
-.wp-block-wpe-intelligent-code-assistant .line-numbers-gutter {
+.wp-block-ica-intelligent-code-assistant-editor .line-numbers-gutter,
+.wp-block-ica-intelligent-code-assistant .line-numbers-gutter {
     display: flex;
     flex-direction: column;
     padding-right: 12px;
@@ -359,8 +359,8 @@
     font-size: var(--editor-code-font-size, 14px);
 }
 
-.wp-block-wpe-intelligent-code-assistant-editor .line-numbers-gutter span.is-highlighted,
-.wp-block-wpe-intelligent-code-assistant .panel-content pre .line-highlight {
+.wp-block-ica-intelligent-code-assistant-editor .line-numbers-gutter span.is-highlighted,
+.wp-block-ica-intelligent-code-assistant .panel-content pre .line-highlight {
     background-color: rgba(255, 235, 59, 0.2);
     border-left: 3px solid #ffeb3b;
     font-weight: bold;

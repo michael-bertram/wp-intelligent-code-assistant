@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Added a Settings screen (Intelligent Code > Settings): turn visitor AI ("Ask about this code" and suggested questions) and reader analytics on or off, and delete analytics older than a chosen number of days. New installs start with both off; existing sites keep their current behaviour. When visitor AI is off, the Ask option is hidden from visitors and the endpoints refuse them; editors are unaffected.
+- Added suggested privacy policy text under Settings > Privacy.
+- Now requires WordPress 7.0 (the AI Client); tested up to 7.1.
+- Code Snippets are non-public by default again (use the `intelligent_code_assistant_code_snippet_public` filter to change it).
+- A second copy of the plugin installed under another folder no longer causes a fatal error; the first one loaded wins.
+- Fixed "Ask about this code", suggested questions, analytics and mark-complete on sites that are in a subdirectory or use plain permalinks: the front-end scripts called a hardcoded `/wp-json/` address. They now use the REST address the page advertises in its head.
+- Removed the legacy "Code Assistance" editor sidebar (`assets/post-assistance.js`). It duplicated the article workspace and toolbar button, and called the pre-migration `ica_code_example` post type, which returns "No route was found".
+- Renamed the plugin's display name from "WP Intelligent Code Assistant" to "Intelligent Code Assistant". The folder and text domain are unchanged.
+- Renamed the block namespace from `wpe/` to `ica/` (`ica/intelligent-code-assistant`, `ica/code-header`, `ica/code-content`) and the matching CSS classes and Interactivity store, so the plugin no longer uses a WP Engine-style prefix. Existing posts and Code Snippets are rewritten once automatically the first time an administrator opens wp-admin after updating; until then, the front end renders old content correctly. Code that referenced the old block names or `wp-block-wpe-*` classes needs updating.
+- WordPress.org readiness: the GitHub updater is now optional (`includes/github-updater.php` is loaded only if present) and is left out of the directory build together with the `Update URI` header.
+- Prism.js is used from `assets/vendor/prism/` when present, falling back to cdnjs otherwise. Run `bin/vendor-prism.sh` to bundle it; `bin/build-wporg.sh` refuses to build without it and strips the CDN fallback.
+- Added `uninstall.php`: deleting the plugin drops the analytics table, options and plugin transients. Posts and Code Examples are kept.
+- readme.txt now includes the required compatibility fields and sections on AI provider use, stored analytics, rate limiting and third-party code.
 - Stopped tracking `node_modules/` in git (it was already listed in `.gitignore`). Clones are much smaller; run `npm install` to restore dependencies.
 - Removed the unused canvas-confetti script that was loaded from a CDN on every front-end page.
 - Prism.js (syntax highlighting) now loads only on pages that render an Intelligent Code block, instead of every front-end page. Return `false` from the `intelligent_code_assistant_load_prism` filter to load your own highlighter.

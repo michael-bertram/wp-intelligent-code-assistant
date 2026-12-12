@@ -1,8 +1,8 @@
 const BLOCK_SELECTOR = '[data-ai-assistant-enabled="true"]';
-const LAUNCHER_CLASS = 'wpe-floating-ai-assistant';
+const LAUNCHER_CLASS = 'ica-floating-ai-assistant';
 const ACTIVE_ATTRIBUTE = 'data-ai-assistant-active';
-const SPOTLIGHT_CLASS = 'wpe-ai-spotlight';
-const PAGE_DIM_CLASS = 'wpe-ai-page-dimmed';
+const SPOTLIGHT_CLASS = 'ica-ai-spotlight';
+const PAGE_DIM_CLASS = 'ica-ai-page-dimmed';
 
 const visibleBlocks = new Map();
 let activeBlock = null;
@@ -84,7 +84,7 @@ function syncLauncherState() {
 
 	const drawer = activeBlock?.querySelector('.ai-assistant-drawer');
 	const isOpen = Boolean(drawer && !drawer.hidden);
-	const label = launcher.querySelector('.wpe-floating-ai-assistant__label');
+	const label = launcher.querySelector('.ica-floating-ai-assistant__label');
 
 	launcher.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 
@@ -291,7 +291,7 @@ function createLauncher() {
 	launcher.setAttribute('aria-expanded', 'false');
 	launcher.setAttribute('aria-label', 'Open Code Assistant');
 	launcher.innerHTML =
-		'<span aria-hidden="true">✦</span><span class="wpe-floating-ai-assistant__label">Code Assistant</span>';
+		'<span aria-hidden="true">✦</span><span class="ica-floating-ai-assistant__label">Code Assistant</span>';
 
 	launcher.addEventListener('mouseenter', () => {
 		if (!activeBlock) {
@@ -299,7 +299,7 @@ function createLauncher() {
 		}
 
 		launcher.classList.add('has-active-context');
-		const label = launcher.querySelector('.wpe-floating-ai-assistant__label');
+		const label = launcher.querySelector('.ica-floating-ai-assistant__label');
 		if (label) {
 			label.textContent = 'Ask about this code';
 		}
@@ -312,7 +312,7 @@ function createLauncher() {
 		}
 
 		launcher.classList.remove('has-active-context');
-		const label = launcher.querySelector('.wpe-floating-ai-assistant__label');
+		const label = launcher.querySelector('.ica-floating-ai-assistant__label');
 		if (label) {
 			label.textContent = 'Code Assistant';
 		}
@@ -366,7 +366,7 @@ function observeBlocks() {
 				block.classList.add('is-ai-assistant-focused');
 				block.classList.add('is-ai-assistant-visible-highlight');
 				launcher?.classList.add('has-active-context');
-				const label = launcher?.querySelector('.wpe-floating-ai-assistant__label');
+				const label = launcher?.querySelector('.ica-floating-ai-assistant__label');
 				if (label) {
 					label.textContent = 'Ask about this code';
 				}

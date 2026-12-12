@@ -51,8 +51,8 @@ export default function Edit({ attributes, setAttributes, clientId, isCodeExampl
 
     const { cleanRawText, hasLocalBlockStructure, headerBlockId, headerTitle, tutorialTitle, derivedTutorialContext, currentPostType, currentPostId, blockForConversion } = useSelect((select) => {
         const block = select('core/block-editor').getBlock(clientId);
-        const headerBlock = block?.innerBlocks?.find((innerBlock) => innerBlock.name === 'wpe/code-header');
-        const contentBlock = block?.innerBlocks?.find((innerBlock) => innerBlock.name === 'wpe/code-content');
+        const headerBlock = block?.innerBlocks?.find((innerBlock) => innerBlock.name === 'ica/code-header');
+        const contentBlock = block?.innerBlocks?.find((innerBlock) => innerBlock.name === 'ica/code-content');
         const rawText = contentBlock?.attributes?.code ?? contentBlock?.attributes?.content ?? '';
         const postTitle = select('core/editor')?.getEditedPostAttribute?.('title') || '';
         const postType = select('core/editor')?.getCurrentPostType?.() || '';
@@ -103,8 +103,8 @@ export default function Edit({ attributes, setAttributes, clientId, isCodeExampl
                     const roots = parse(record?.content?.raw || '');
                     const findSnippet = (blocks) => {
                         for (const candidate of blocks || []) {
-                            if (candidate.name === 'wpe/intelligent-code-assistant') {
-                                const contentBlock = (candidate.innerBlocks || []).find((inner) => inner.name === 'wpe/code-content');
+                            if (candidate.name === 'ica/intelligent-code-assistant') {
+                                const contentBlock = (candidate.innerBlocks || []).find((inner) => inner.name === 'ica/code-content');
                                 const code = contentBlock?.attributes?.code ?? contentBlock?.attributes?.content ?? '';
                                 if (code) return { block: candidate, code: normalizeCodeText(code) };
                             }
@@ -158,7 +158,7 @@ export default function Edit({ attributes, setAttributes, clientId, isCodeExampl
     const effectiveTutorialContext = tutorialContextOverride || derivedTutorialContext;
 
     const blockProps = useBlockProps({
-        className: `wp-block-wpe-intelligent-code-assistant-editor ${isDarkMode ? 'dark-theme' : ''} ${isCompact ? 'is-compact' : ''} ${showLineNumbers ? 'has-line-numbers' : ''}`,
+        className: `wp-block-ica-intelligent-code-assistant-editor ${isDarkMode ? 'dark-theme' : ''} ${isCompact ? 'is-compact' : ''} ${showLineNumbers ? 'has-line-numbers' : ''}`,
         style: { '--editor-code-font-size': fontSize, '--panel-max-height': maxHeight },
     });
 
@@ -568,10 +568,10 @@ export default function Edit({ attributes, setAttributes, clientId, isCodeExampl
                             )}
                             <div className="editor-inner-blocks-wrapper">
                                 <InnerBlocks
-                                    allowedBlocks={['wpe/code-header', 'wpe/code-content']}
+                                    allowedBlocks={['ica/code-header', 'ica/code-content']}
                                     template={[
-                                        ['wpe/code-header', {}],
-                                        ['wpe/code-content', {}],
+                                        ['ica/code-header', {}],
+                                        ['ica/code-content', {}],
                                     ]}
                                     templateLock="all"
                                 />

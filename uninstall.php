@@ -20,9 +20,11 @@ $ica_table = $wpdb->prefix . 'ica_analytics';
 $wpdb->query( "DROP TABLE IF EXISTS `{$ica_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 // Options.
-foreach ( array( 'ica_analytics_schema_version', 'ica_code_snippet_post_type_migrated' ) as $ica_option ) {
+foreach ( array( 'ica_analytics_schema_version', 'ica_code_snippet_post_type_migrated', 'ica_visitor_ai_enabled', 'ica_analytics_enabled', 'ica_analytics_retention_days' ) as $ica_option ) {
 	delete_option( $ica_option );
 }
+
+wp_clear_scheduled_hook( 'intelligent_code_assistant_prune_analytics' );
 
 // Transients created by the plugin (all use the ica_ prefix).
 $ica_like         = $wpdb->esc_like( '_transient_ica_' ) . '%';

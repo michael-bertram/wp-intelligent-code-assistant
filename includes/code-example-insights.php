@@ -15,7 +15,7 @@ function intelligent_code_assistant_normalize_canonical_code_example_block( $pos
 		return;
 	}
 	$blocks = parse_blocks( $post->post_content );
-	if ( 1 !== count( $blocks ) || 'wpe/intelligent-code-assistant' !== ( $blocks[0]['blockName'] ?? '' ) || 0 === absint( $blocks[0]['attrs']['codeExampleId'] ?? 0 ) ) {
+	if ( 1 !== count( $blocks ) || 'ica/intelligent-code-assistant' !== ( $blocks[0]['blockName'] ?? '' ) || 0 === absint( $blocks[0]['attrs']['codeExampleId'] ?? 0 ) ) {
 		return;
 	}
 	$blocks[0]['attrs']['codeExampleId'] = 0;
@@ -37,7 +37,7 @@ add_action( 'save_post_code_snippet', 'intelligent_code_assistant_normalize_cano
 function intelligent_code_assistant_blocks_reference_code_example( $blocks, $code_example_id ) {
 	foreach ( $blocks as $block ) {
 		if (
-			'wpe/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) &&
+			'ica/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) &&
 			$code_example_id === absint( $block['attrs']['codeExampleId'] ?? 0 )
 		) {
 			return true;

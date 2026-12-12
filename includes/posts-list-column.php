@@ -23,7 +23,7 @@ function intelligent_code_assistant_count_blocks( array $blocks, array $visited 
 	foreach ( $blocks as $block ) {
 		$name = isset( $block['blockName'] ) ? $block['blockName'] : '';
 
-		if ( 'wpe/intelligent-code-assistant' === $name ) {
+		if ( 'ica/intelligent-code-assistant' === $name ) {
 			++$count;
 		} elseif ( 'core/block' === $name && ! empty( $block['attrs']['ref'] ) ) {
 			$ref = absint( $block['attrs']['ref'] );
@@ -68,7 +68,7 @@ function intelligent_code_assistant_get_post_block_count( $post ) {
 
 	// Cheap pre-check so most posts never need to be parsed.
 	$count = 0;
-	if ( false !== strpos( $content, 'wp:wpe/intelligent-code-assistant' ) || false !== strpos( $content, 'wp:block ' ) ) {
+	if ( false !== strpos( $content, 'wp:ica/intelligent-code-assistant' ) || false !== strpos( $content, 'wp:block ' ) ) {
 		$count = intelligent_code_assistant_count_blocks( parse_blocks( $content ) );
 	}
 

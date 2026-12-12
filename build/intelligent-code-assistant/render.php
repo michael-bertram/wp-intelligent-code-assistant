@@ -13,7 +13,7 @@ if ( function_exists( 'intelligent_code_assistant_enqueue_prism' ) ) {
 
 $persistent_id = ! empty( $attributes['id'] )
 	? $attributes['id']
-	: wp_unique_id( 'wpe-code-' );
+	: wp_unique_id( 'ica-code-' );
 
 $show_badge                = $attributes['showLanguageBadge'] ?? true;
 $code_example_id           = isset( $attributes['codeExampleId'] ) ? absint( $attributes['codeExampleId'] ) : 0;
@@ -74,9 +74,9 @@ $title_html   = '';
 $content_html = '';
 
 foreach ( $inner_blocks as $inner_block ) {
-	if ( isset( $inner_block['blockName'] ) && 'wpe/code-header' === $inner_block['blockName'] ) {
+	if ( isset( $inner_block['blockName'] ) && 'ica/code-header' === $inner_block['blockName'] ) {
 		$title_html = render_block( $inner_block );
-	} elseif ( isset( $inner_block['blockName'] ) && 'wpe/code-content' === $inner_block['blockName'] ) {
+	} elseif ( isset( $inner_block['blockName'] ) && 'ica/code-content' === $inner_block['blockName'] ) {
 		$content_html = render_block( $inner_block );
 	}
 }
@@ -126,7 +126,7 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 ?>
 
 <div
-	data-wp-interactive="wpe"
+	data-wp-interactive="ica"
 	data-wp-init="callbacks.initTask"
 	data-wp-class--complete="context.isComplete"
 	data-ai-assistant-enabled="<?php echo $enable_ai_assistant ? 'true' : 'false'; ?>"
@@ -137,7 +137,7 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 		array(
 			'class' => esc_attr(
 				trim(
-					"wp-block-wpe-intelligent-code-assistant-editor $theme_class $compact_class $lines_class"
+					"wp-block-ica-intelligent-code-assistant-editor $theme_class $compact_class $lines_class"
 				)
 			),
 		)
@@ -388,9 +388,11 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 							<button type="button" class="explain-button" data-wp-on--click="actions.explainCode">
 								<?php esc_html_e( 'Explain this code', 'intelligent-code-assistant' ); ?>
 							</button>
+							<?php if ( ! function_exists( 'intelligent_code_assistant_reader_ai_available_to_current_user' ) || intelligent_code_assistant_reader_ai_available_to_current_user() ) : ?>
 							<button type="button" class="ask-code-button" data-wp-on--click="actions.showAskCode">
 								<?php esc_html_e( 'Ask about this code', 'intelligent-code-assistant' ); ?>
 							</button>
+							<?php endif; ?>
 							<button type="button" class="check-understanding-button" data-wp-on--click="actions.generateUnderstandingCheck">
 								<?php esc_html_e( 'Check understanding', 'intelligent-code-assistant' ); ?>
 							</button>

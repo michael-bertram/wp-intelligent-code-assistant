@@ -3,7 +3,7 @@
  * Plugin Name:       Intelligent Code Assistant
  * Description:       An interactive code block with inline AI assistance for technical articles, powered by the WordPress AI Client, Abilities API and Interactivity API.
  * Version:           2.0.0
- * Requires at least: 6.7
+ * Requires at least: 7.0
  * Requires PHP:      7.4
  * Author:            Michael Bertram
  * License:           GPL-2.0-or-later
@@ -1245,7 +1245,7 @@ if ( ! function_exists( 'intelligent_code_assistant_resolve_public_code' ) ) {
         };
         $find = static function( $blocks ) use ( &$find, $normalize, $code_example_id, $supplied_code ) {
             foreach ( $blocks as $block ) {
-                if ( 'wpe/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
+                if ( 'ica/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
                     $attrs = $block['attrs'] ?? array();
                     if ( absint( $attrs['codeExampleId'] ?? 0 ) !== absint( $code_example_id ) ) continue;
                     $source = $block;
@@ -1253,7 +1253,7 @@ if ( ! function_exists( 'intelligent_code_assistant_resolve_public_code' ) ) {
                         $canonical = get_post( absint( $code_example_id ) );
                         if ( ! $canonical || 'code_snippet' !== $canonical->post_type || 'publish' !== $canonical->post_status ) continue;
                         foreach ( parse_blocks( $canonical->post_content ) as $candidate ) {
-                            if ( 'wpe/intelligent-code-assistant' === ( $candidate['blockName'] ?? '' ) ) {
+                            if ( 'ica/intelligent-code-assistant' === ( $candidate['blockName'] ?? '' ) ) {
                                 $source = $candidate;
                                 break;
                             }
@@ -1262,7 +1262,7 @@ if ( ! function_exists( 'intelligent_code_assistant_resolve_public_code' ) ) {
                     $parts = array( $source );
                     while ( $parts ) {
                         $part = array_shift( $parts );
-                        if ( 'wpe/code-content' === ( $part['blockName'] ?? '' ) ) {
+                        if ( 'ica/code-content' === ( $part['blockName'] ?? '' ) ) {
                             $attrs = $part['attrs'] ?? array();
                             $code = $attrs['code'] ?? $attrs['content'] ?? ( $part['innerHTML'] ?? '' );
                             if ( '' !== $normalize( $code ) && hash_equals( $normalize( $code ), $normalize( $supplied_code ) ) ) return $code;
@@ -1339,9 +1339,10 @@ if ( ! function_exists( 'intelligent_code_assistant_with_connector_access' ) ) {
 		 * Filter whether reader questions may use the WP Engine AI Connector
 		 * when the visitor is not a logged-in editor.
 		 *
-		 * @param bool $authorize Whether to authorize the request. Default true.
+		 * @param bool $authorize Whether to authorize the request. Defaults to the
+		 * "Visitor AI" setting (on for sites that existed before the setting, off for new installs).
 		 */
-		if ( ! apply_filters( 'intelligent_code_assistant_authorize_reader_ai_requests', true ) ) {
+		if ( ! ( function_exists( 'intelligent_code_assistant_visitor_ai_enabled' ) ? intelligent_code_assistant_visitor_ai_enabled() : (bool) apply_filters( 'intelligent_code_assistant_authorize_reader_ai_requests', true ) ) ) {
 			return $callback();
 		}
 
@@ -1875,6 +1876,8 @@ require_once __DIR__ . '/includes/reader-insights-assets.php';
 require_once __DIR__ . '/includes/analytics-summary.php';
 require_once __DIR__ . '/includes/posts-list-column.php';
 require_once __DIR__ . '/includes/suggested-questions.php';
+require_once __DIR__ . '/includes/settings-privacy.php';
+require_once __DIR__ . '/includes/namespace-migration.php';
 
 
 /*
@@ -1953,7 +1956,7 @@ add_action( 'rest_api_init', function () {
 				$code_hash = sanitize_text_field( (string) $request->get_param( 'generatedAssistanceCodeHash' ) );
 				$update_block = function ( &$items ) use ( &$update_block, &$updated, $explanation, $line_explanations, $knowledge_check, $code_hash ) {
 					foreach ( $items as &$block ) {
-						if ( 'wpe/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
+						if ( 'ica/intelligent-code-assistant' === ( $block['blockName'] ?? '' ) ) {
 							$block['attrs'] = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
 							$block['attrs']['generatedExplanation'] = $explanation;
 							$block['attrs']['generatedLineExplanations'] = $line_explanations;
@@ -1998,3 +2001,11 @@ add_action( 'rest_api_init', function () {
 		)
 	);
 } );
+
+/** Stop the analytics clean-up when the plugin is deactivated. */
+register_deactivation_hook(
+	__FILE__,
+	static function () {
+		wp_clear_scheduled_hook( 'intelligent_code_assistant_prune_analytics' );
+	}
+);

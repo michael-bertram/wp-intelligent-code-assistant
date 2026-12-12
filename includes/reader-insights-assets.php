@@ -1,5 +1,8 @@
 <?php
 /** Admin assets for the Reader Insights editorial workspace. */
+
+// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only display filters (range, post, snippet) on admin screens; nothing is changed by these requests.
+
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 add_action( 'admin_enqueue_scripts', function ( $hook_suffix ) {

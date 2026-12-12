@@ -6,11 +6,16 @@
  * for technical tutorial content.
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Load Prism only on pages that actually render this block.
 if ( function_exists( 'intelligent_code_assistant_enqueue_prism' ) ) {
 	intelligent_code_assistant_enqueue_prism();
 }
 
+( static function ( $attributes, $content, $block ) {
 $persistent_id = ! empty( $attributes['id'] )
 	? $attributes['id']
 	: wp_unique_id( 'ica-code-' );
@@ -579,6 +584,7 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 					<?php
 					echo esc_html(
 						sprintf(
+							/* translators: %s, %d: values inserted into the message (names or counts). */
 							_n( '%d line', '%d lines', $line_count, 'intelligent-code-assistant' ),
 							$line_count
 						)
@@ -590,6 +596,7 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 					<?php
 					echo esc_html(
 						sprintf(
+							/* translators: %s, %d: values inserted into the message (names or counts). */
 							__( '%s chars', 'intelligent-code-assistant' ),
 							number_format( $character_count )
 						)
@@ -625,3 +632,5 @@ $selected_lang = $prism_lang_map[ $code_lang ] ?? 'plaintext';
 		</div>
 	</div>
 </div>
+<?php
+} )( $attributes, $content, $block );

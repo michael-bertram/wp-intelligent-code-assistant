@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
 
 - Added a Settings screen (Intelligent Code > Settings): turn visitor AI ("Ask about this code" and suggested questions) and reader analytics on or off, and delete analytics older than a chosen number of days. New installs start with both off; existing sites keep their current behaviour. When visitor AI is off, the Ask option is hidden from visitors and the endpoints refuse them; editors are unaffected.
 - Added suggested privacy policy text under Settings > Privacy.

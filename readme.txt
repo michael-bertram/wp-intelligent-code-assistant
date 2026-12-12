@@ -4,7 +4,7 @@ Tags:              code, artificial intelligence, interactivity, developer tools
 Requires at least: 7.0
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        2.0.0
+Stable tag:        2.1.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,7 +68,7 @@ Reader Insights surfaces interaction counts, commonly explained lines, repeated 
 
 == Changelog ==
 
-= Unreleased =
+= 2.1.0 =
 * New Settings screen: turn visitor AI and reader analytics on or off, and delete old analytics automatically. New installs start with both off; existing sites keep working as before.
 * Added suggested privacy policy text.
 * Requires WordPress 7.0 (the WordPress AI Client); tested up to 7.1.

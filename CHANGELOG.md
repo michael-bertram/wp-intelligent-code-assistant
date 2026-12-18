@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2
+
+- Reader Insights can now be saved on tutorials and workshops from the Learning Resources plugin (types that are not registered are skipped). Added the `intelligent_code_assistant_reader_insights_post_types` filter to change the list.
+
 ## 2.1.1
 
 - Fixed block styles being cached from the previous release (the block stylesheet was served with a fixed version number), which left code blocks uncollapsed on the front end and misaligned in the editor after updating. The block version now matches the plugin version.

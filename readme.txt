@@ -4,7 +4,7 @@ Tags:              code, artificial intelligence, interactivity, developer tools
 Requires at least: 7.0
 Tested up to:      7.1
 Requires PHP:      7.4
-Stable tag:        2.1.1
+Stable tag:        2.1.2
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,9 @@ Ask about this code and suggested questions send a request to your AI provider e
 Reader Insights surfaces interaction counts, commonly explained lines, repeated questions, knowledge-check activity, article context, and aggregated Code Example analytics.
 
 == Changelog ==
+
+= 2.1.2 =
+* Reader Insights now work on tutorials and workshops from the Learning Resources plugin. Developers can change the list with the `intelligent_code_assistant_reader_insights_post_types` filter.
 
 = 2.1.1 =
 * Fixed block styles being cached from the previous release: the block stylesheet version is now tied to the plugin version, so sites no longer show collapsed-code and editor layout problems after updating.

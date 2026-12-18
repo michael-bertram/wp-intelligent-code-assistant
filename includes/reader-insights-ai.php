@@ -8,12 +8,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Post types that can hold saved Reader Insights.
+ *
+ * Includes the tutorial and workshop types from the Learning Resources plugin when it is active
+ * (types that do not exist are skipped). Filter with `intelligent_code_assistant_reader_insights_post_types`.
+ *
+ * @return string[]
+ */
+function intelligent_code_assistant_reader_insights_post_types() {
+	$post_types = array( 'post', 'page', 'code_snippet', 'tutorial', 'workshop' );
+
+	return array_values( array_unique( array_filter( array_map( 'sanitize_key', (array) apply_filters( 'intelligent_code_assistant_reader_insights_post_types', $post_types ) ) ) ) );
+}
+
+/**
  * Expose saved Reader Insights in the REST response for supported post types.
  *
  * @return void
  */
 function intelligent_code_assistant_register_reader_insights_meta() {
-	$post_types = array( 'post', 'page', 'code_snippet' );
+	$post_types = intelligent_code_assistant_reader_insights_post_types();
 
 	foreach ( $post_types as $post_type ) {
 		if ( ! post_type_exists( $post_type ) ) {
